@@ -38,7 +38,7 @@ evenly/
 
 ## 3. Phases
 
-Each phase ends with type-check, lint and tests passing, and a commit.
+Each phase ends with type-check, lint and tests passing, and a commit. **Status: all eight phases are done** (see the commit history and the README for checks).
 
 1. **Foundation**: monorepo, `packages/core` (money, splits, allocation) with unit tests, NestJS app, Prisma schema and migration for all PRD tables, config validation, health check, OTP auth, sessions, `/auth/me`, profile.
 2. **Groups and invitations**: create group with members, list and get groups (membership-checked), invitation create/regenerate/revoke, token preview, verify (phone must match, then send OTP), accept (OTP, then claim membership and start a session), automatic claim on login for invited numbers, member removal with history kept.

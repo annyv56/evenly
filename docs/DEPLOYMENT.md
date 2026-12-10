@@ -1,0 +1,77 @@
+# Deploying Evenly
+
+Evenly runs as three processes plus Postgres:
+
+| Process | Command | Scale |
+|---|---|---|
+| API | `npm run start -w @evenly/api` (port `PORT`, default 4000) | 2+ instances behind a load balancer |
+| Worker | `npm run worker -w @evenly/api` | 1–2 instances; running several is safe |
+| Web | `npm run start -w @evenly/web` (port 3000) | 2+ instances |
+| PostgreSQL 16 | managed (e.g. RDS, Cloud SQL, Neon) | automated backups and point-in-time recovery |
+
+Only the web app needs to be public. Set `API_INTERNAL_URL` on the web app to the API's private address; the browser always talks to the web origin.
+
+## Before the first production deploy
+
+1. **SMS/WhatsApp provider (required).** At startup the config refuses `OTP_PROVIDER=dev`, `NOTIFICATION_PROVIDER=dev` and `EXPOSE_DEV_OTP` when `NODE_ENV=production`.
+   - Implement the `OtpProvider` interface (`apps/api/src/auth/otp.provider.ts`) and the `NotificationSender` interface (`apps/api/src/notifications/sender.ts`) for your provider, for example MSG91, Gupshup or Twilio.
+   - Add each one as a new enum value in `config.ts`.
+   - Indian SMS requires DLT registration of the sender ID and every message template, including the OTP and reminder copy in `reminders/reminder-copy.ts`. This takes days, so start early.
+   - Throw `TemporaryDeliveryError` for retryable failures, so the outbox retries them.
+2. **Secrets.** Generate `APP_SECRET` with at least 32 random bytes. Rotating it only invalidates OTP codes that are still pending; sessions and invitation links keep working. Keep it, `DATABASE_URL` and `AI_API_KEY` in your platform's secret manager, never in the repo or images.
+3. **AI (optional).** Set `AI_PROVIDER=anthropic` and `AI_API_KEY`. `AI_MODEL` defaults to `claude-opus-5-5`, and `AI_DAILY_LIMIT_PER_USER` defaults to 30. Leave `AI_BASE_URL` unset. When AI is off, the scan button is hidden and everything else works.
+
+## Environment
+
+API (`apps/api/.env.example` lists all of them):
+
+```
+NODE_ENV=production
+DATABASE_URL=postgresql://…?sslmode=require
+APP_SECRET=…
+FRONTEND_BASE_URL=https://evenly.example     # used in invitation links
+CORS_ORIGINS=https://evenly.example
+OTP_PROVIDER=<your provider>
+NOTIFICATION_PROVIDER=<your provider>
+REMINDER_TIMEZONE=Asia/Kolkata
+REMINDER_LOCAL_HOUR=10
+AI_PROVIDER=anthropic|none
+AI_API_KEY=…
+```
+
+Web:
+
+```
+API_INTERNAL_URL=http://evenly-api.internal:4000
+```
+
+## Release steps
+
+1. Build:
+
+   ```bash
+   npm ci && npm run build
+   ```
+
+2. Apply database migrations once per release, before starting the new API version:
+
+   ```bash
+   npm run db:migrate -w @evenly/api
+   ```
+
+   Migrations are additive. Some constraints and triggers are hand-written SQL inside the migration files; don't regenerate those files.
+
+3. Roll the API and worker, then the web app. The health check is `GET /api/v1/health`.
+
+## Operations
+
+- **TLS** terminates at the load balancer. The API sets `trust proxy` so rate limits see client IPs; make sure the proxy sets `X-Forwarded-For`.
+- **Logs** never contain OTP codes in production, full phone numbers (they are masked), invitation tokens, balances or receipt contents. Keep it that way when adding providers.
+- **Monitoring.** Alert on:
+  - `notification_deliveries` with `status='FAILED'`, or a growing `PENDING` backlog;
+  - the worker process being up (it logs at start and stop, and on every tick that does work; use your platform's process health check);
+  - 5xx rate;
+  - `AI_UNAVAILABLE` responses.
+- **Backups.** `settlements` and `audit_logs` are append-only and are the financial record; include them in retention policies.
+- **Scaling the request throttle.** The per-route throttle is in memory, so each instance counts separately. Use a shared store (Redis) for it when running many API instances. OTP and AI limits are already stored in Postgres.
+- **Queue.** Reminders and notifications use Postgres (`SKIP LOCKED`), which is fine at this scale. To move to SQS or similar, replace the outbox claim loop in `notifications/delivery.service.ts`; the idempotency keys stay the same.
