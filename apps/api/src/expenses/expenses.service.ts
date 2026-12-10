@@ -439,6 +439,42 @@ export class ExpensesService {
     };
   }
 
+  /** Dashboard: latest expenses across the caller's groups, with only the caller's own amounts. */
+  async recentForUser(user: User, limit = 5) {
+    const memberships = await this.prisma.groupMember.findMany({ where: { userId: user.id, status: 'ACTIVE' }, select: { id: true, groupId: true } });
+    const memberIdByGroup = new Map(memberships.map((m) => [m.groupId, m.id]));
+    const items = await this.prisma.expense.findMany({
+      where: { groupId: { in: [...memberIdByGroup.keys()] }, status: 'ACTIVE' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: limit,
+      include: {
+        group: { select: { id: true, name: true } },
+        payments: { include: { payer: { select: { displayName: true } } } },
+        shares: { select: { memberId: true, shareAmount: true, outstandingAmount: true } },
+      },
+    });
+    return {
+      items: items.map((e) => {
+        const me = memberIdByGroup.get(e.groupId)!;
+        const share = sum(e.shares.filter((s) => s.memberId === me).map((s) => paise(s.shareAmount)));
+        const paid = sum(e.payments.filter((p) => p.payerMemberId === me).map((p) => paise(p.amount)));
+        const outstanding = sum(e.shares.filter((s) => s.memberId === me).map((s) => paise(s.outstandingAmount)));
+        return {
+          id: e.id,
+          title: e.title,
+          total: money(paise(e.totalAmount)),
+          expenseDate: e.expenseDate.toISOString(),
+          createdAt: e.createdAt.toISOString(),
+          status: e.status,
+          group: e.group,
+          payers: e.payments.map((p) => ({ name: p.payer.displayName, isMe: p.payerMemberId === me })),
+          participantCount: new Set(e.shares.map((s) => s.memberId)).size,
+          me: { involved: share > 0 || paid > 0, share: money(share), paid: money(paid), net: money(paid - share), outstanding: money(outstanding) },
+        };
+      }),
+    };
+  }
+
   /** Share rows of one expense that involve the caller. */
   async myShares(expenseId: string, user: User) {
     const d = await this.detail(expenseId, user);

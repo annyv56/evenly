@@ -6,6 +6,7 @@ import { CurrentUser } from '../auth/auth.guard.ts';
 import { ZodPipe } from '../common/zod.pipe.ts';
 import { PrismaService } from '../prisma/prisma.service.ts';
 import { BalancesService } from '../expenses/balances.service.ts';
+import { ExpensesService } from '../expenses/expenses.service.ts';
 import { userView } from './user.view.ts';
 
 const updateProfileSchema = z.object({
@@ -18,7 +19,7 @@ const updateProfileSchema = z.object({
 
 @Controller('users/me')
 export class UsersController {
-  constructor(private readonly prisma: PrismaService, private readonly balances: BalancesService) {}
+  constructor(private readonly prisma: PrismaService, private readonly balances: BalancesService, private readonly expenses: ExpensesService) {}
 
   /** Completing the profile (setting a name) upgrades a guest to a registered account. */
   @Patch()
@@ -44,6 +45,11 @@ export class UsersController {
   @Get('summary')
   summary(@CurrentUser() user: User) {
     return this.balances.userSummary(user.id);
+  }
+
+  @Get('recent-expenses')
+  recent(@CurrentUser() user: User) {
+    return this.expenses.recentForUser(user);
   }
 
   @Get('transactions')
