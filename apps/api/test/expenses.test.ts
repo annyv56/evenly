@@ -94,6 +94,7 @@ describe('expenses', () => {
 
   it('edit recalculates shares, notifies only people whose amount changed, and is audited', async () => {
     const r = await post(equalExpense(s, '600', 'rahul', ['rahul', 'neha', 'aman'])).expect(201);
+    ctx.clock.set(new Date(ctx.clock.now().getTime() + 60_000)); // the edit happens later, so notification order is defined
     const upd = await s.rahul.patch(`/api/v1/expenses/${r.body.id}`).send(equalExpense(s, '900', 'rahul', ['rahul', 'neha', 'aman'])).expect(200);
     expect(upd.body.version).toBe(2);
     const bal = await s.neha.get(`/api/v1/groups/${s.groupId}/my-balance`).expect(200);

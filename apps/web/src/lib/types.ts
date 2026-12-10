@@ -129,3 +129,16 @@ export interface NotificationItem {
   readAt: string | null;
   createdAt: string;
 }
+
+export interface ReceiptDraft {
+  title: string | null;
+  amount: string | null;
+  expenseDate: string | null;
+  note: string | null;
+  merchant: string | null;
+  currency: string | null;
+  subtotal: string | null;
+  tax: string | null;
+  items: { description: string; quantity: string | null; amount: string | null }[];
+  warnings: string[];
+}

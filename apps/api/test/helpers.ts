@@ -7,13 +7,16 @@ import { loadConfig } from '../src/config/config.ts';
 import { PrismaService } from '../src/prisma/prisma.service.ts';
 import { TEST_DATABASE_URL } from './global-setup.ts';
 
-export const config = loadConfig({
+const baseEnv = {
   NODE_ENV: 'test',
   DATABASE_URL: TEST_DATABASE_URL,
   APP_SECRET: 'test-secret-test-secret-test-secret-123',
   EXPOSE_DEV_OTP: 'true',
   FRONTEND_BASE_URL: 'http://evenly.test',
-} as NodeJS.ProcessEnv);
+};
+export const config = loadConfig(baseEnv as NodeJS.ProcessEnv);
+/** Same test config with some variables changed (e.g. to point the AI client at a local stub). */
+export const configWith = (env: Record<string, string>) => loadConfig({ ...baseEnv, ...env } as NodeJS.ProcessEnv);
 
 export interface TestContext {
   app: INestApplication;
@@ -22,9 +25,9 @@ export interface TestContext {
   http: () => ReturnType<typeof request>;
 }
 
-export async function setupApp(start = '2026-12-01T06:00:00Z'): Promise<TestContext> {
+export async function setupApp(start = '2026-12-01T06:00:00Z', cfg = config): Promise<TestContext> {
   const clock = new FixedClock(new Date(start));
-  const app = await createApp(config, clock);
+  const app = await createApp(cfg, clock);
   await app.init();
   const prisma = app.get(PrismaService);
   return { app, prisma, clock, http: () => request(app.getHttpServer()) };

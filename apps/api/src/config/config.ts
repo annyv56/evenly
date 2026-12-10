@@ -25,7 +25,9 @@ const schema = z
     WORKER_INTERVAL_MS: z.coerce.number().int().min(1000).default(60_000),
     AI_PROVIDER: z.enum(['anthropic', 'none']).default('none'),
     AI_API_KEY: z.string().optional(),
-    AI_MODEL: z.string().default('claude-sonnet-5-5'),
+    AI_MODEL: z.string().default('claude-opus-5-5'),
+    // Receipt scans per user per rolling 24h (counted from the audit log, so it holds across instances).
+    AI_DAILY_LIMIT_PER_USER: z.coerce.number().int().positive().default(30),
     AI_BASE_URL: z.string().url().optional(),
   })
   .superRefine((c, ctx) => {

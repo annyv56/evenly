@@ -51,7 +51,7 @@ export default function ExpensePage() {
             <p className="mt-1 text-sm text-slate-500">
               {dayLabel(e.expenseDate)} · {e.splitType === 'EQUAL' ? 'split equally' : 'custom split'} · added by {e.createdBy ?? 'a member'}
             </p>
-            {e.description && <p className="mt-3 flex items-start gap-2 rounded-2xl bg-slate-50 p-3 text-sm text-slate-600"><StickyNote className="mt-0.5 size-4 shrink-0 text-slate-400" />{e.description}</p>}
+            {e.description && <p className="mt-3 flex items-start gap-2 rounded-2xl bg-slate-50 p-3 text-sm text-slate-600"><StickyNote className="mt-0.5 size-4 shrink-0 text-slate-400" /><span className="whitespace-pre-line">{e.description}</span></p>}
           </Card>
 
           {e.relations.length > 0 && (

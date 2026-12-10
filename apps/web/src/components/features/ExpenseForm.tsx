@@ -4,7 +4,8 @@ import { allocate, customSplit, equalSplit, formatINR, MoneyError, parseAmount, 
 import { Avatar, Button, Card, Chip, Field, FormError, TextArea, TextInput } from '@/components/ui';
 import { api, ApiError } from '@/lib/api';
 import { cn, firstName, todayISO } from '@/lib/format';
-import type { ExpenseDetail, GroupMember } from '@/lib/types';
+import type { ExpenseDetail, GroupMember, ReceiptDraft } from '@/lib/types';
+import { ReceiptScanner } from './ReceiptScanner';
 
 type SplitType = 'EQUAL' | 'CUSTOM';
 type Errors = Partial<Record<'title' | 'amount' | 'date' | 'payers' | 'participants' | 'shares', string>>;
@@ -47,6 +48,21 @@ export function ExpenseForm({ groupId, members, myMemberId, existing, onSaved }:
   const [errors, setErrors] = useState<Errors>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Fields last filled from a receipt scan, so they can be marked for checking. */
+  const [fromReceipt, setFromReceipt] = useState<Set<'title' | 'amount' | 'date' | 'note'>>(new Set());
+  const aiHint = (f: 'title' | 'amount' | 'date' | 'note') => (fromReceipt.has(f) ? 'From your receipt. Please check.' : undefined);
+  const touched = (f: 'title' | 'amount' | 'date' | 'note') => setFromReceipt((x) => (x.has(f) ? new Set([...x].filter((y) => y !== f)) : x));
+
+  /** Only prefills the form. Nothing is saved until the person taps Save. */
+  const applyDraft = (d: ReceiptDraft) => {
+    const filled = new Set<'title' | 'amount' | 'date' | 'note'>();
+    if (d.title) { setTitle(d.title); filled.add('title'); }
+    if (d.amount) { setAmountText(d.amount.replace(/\.00$/, '')); filled.add('amount'); }
+    if (d.expenseDate) { setDate(d.expenseDate); filled.add('date'); }
+    if (d.note) { setDescription(d.note); filled.add('note'); }
+    setFromReceipt(filled);
+    setErrors({});
+  };
 
   const total = tryParse(amountText);
   const order = members.map((m) => m.id);
@@ -120,21 +136,22 @@ export function ExpenseForm({ groupId, members, myMemberId, existing, onSaved }:
 
   return (
     <form onSubmit={submit} noValidate className="space-y-5 pb-24 md:pb-0">
+      {!existing && <ReceiptScanner groupId={groupId} onDraft={applyDraft} />}
       <Card className="space-y-5 p-5">
-        <Field label="What was it for?" error={errors.title}>
-          {(id, d) => <TextInput id={id} aria-describedby={d} invalid={!!errors.title} placeholder="e.g. Dinner at Toit" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} />}
+        <Field label="What was it for?" error={errors.title} hint={aiHint('title')}>
+          {(id, d) => <TextInput id={id} aria-describedby={d} invalid={!!errors.title} placeholder="e.g. Dinner at Toit" value={title} onChange={(e) => { setTitle(e.target.value); touched('title'); }} maxLength={80} />}
         </Field>
         <div className="grid grid-cols-[1.4fr_1fr] gap-3">
-          <Field label="Amount" error={errors.amount}>
+          <Field label="Amount" error={errors.amount} hint={aiHint('amount')}>
             {(id, d) => (
               <div className="relative">
                 <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg font-semibold text-slate-400">₹</span>
-                <TextInput id={id} aria-describedby={d} invalid={!!errors.amount} inputMode="decimal" placeholder="0" value={amountText} onChange={(e) => setAmountText(e.target.value)} className="h-14 pl-9 text-2xl font-semibold tabular-nums" />
+                <TextInput id={id} aria-describedby={d} invalid={!!errors.amount} inputMode="decimal" placeholder="0" value={amountText} onChange={(e) => { setAmountText(e.target.value); touched('amount'); }} className="h-14 pl-9 text-2xl font-semibold tabular-nums" />
               </div>
             )}
           </Field>
-          <Field label="Date" error={errors.date}>
-            {(id, d) => <TextInput id={id} aria-describedby={d} type="date" max={todayISO()} value={date} onChange={(e) => setDate(e.target.value)} className="h-14 px-3" />}
+          <Field label="Date" error={errors.date} hint={aiHint('date')}>
+            {(id, d) => <TextInput id={id} aria-describedby={d} type="date" max={todayISO()} value={date} onChange={(e) => { setDate(e.target.value); touched('date'); }} className="h-14 px-3" />}
           </Field>
         </div>
       </Card>
@@ -232,8 +249,8 @@ export function ExpenseForm({ groupId, members, myMemberId, existing, onSaved }:
       </Card>
 
       <Card className="p-5">
-        <Field label="Note" optional>
-          {(id) => <TextArea id={id} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} placeholder="Anything worth remembering?" />}
+        <Field label="Note" optional hint={aiHint('note')}>
+          {(id, d) => <TextArea id={id} aria-describedby={d} value={description} onChange={(e) => { setDescription(e.target.value); touched('note'); }} maxLength={500} placeholder="Anything worth remembering?" />}
         </Field>
       </Card>
 
