@@ -1,27 +1,27 @@
 {
   "name": "evenly",
-  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc"
+    "build": "npm run build -w @evenly/core && npm run build -w @evenly/api && npm run build -w @evenly/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "test": "npm run test --workspaces --if-present",
+    "dev:api": "npm run dev -w @evenly/api",
+    "dev:worker": "npm run worker:dev -w @evenly/api",
+    "dev:web": "npm run dev -w @evenly/web"
   },
-  "dependencies": {
-    "lucide-react": "^1.88.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+  "engines": {
+    "node": ">=22"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
-    "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.1"
-  },
-  "private": true,
-  "type": "module"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0"
+  }
 }

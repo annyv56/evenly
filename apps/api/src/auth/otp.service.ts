@@ -1,0 +1,104 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { APP_CONFIG, type AppConfig } from '../config/config.ts';
+import { Clock } from '../common/clock.ts';
+import { otpCode, hmac, safeEqualHex } from '../common/crypto.ts';
+import { Errors } from '../common/errors.ts';
+import { PrismaService } from '../prisma/prisma.service.ts';
+import { OTP_PROVIDER, type OtpProvider } from './otp.provider.ts';
+import type { OtpPurpose } from '../generated/prisma/client.ts';
+
+const OTP_TTL_MS = 5 * 60_000;
+const MAX_VERIFY_ATTEMPTS = 5;
+const RESEND_COOLDOWN_MS = 30_000;
+const LIMITS = {
+  perPhone10Min: 3,
+  perPhoneDay: 10,
+  perIpHour: 20,
+};
+
+@Injectable()
+export class OtpService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly clock: Clock,
+    @Inject(OTP_PROVIDER) private readonly provider: OtpProvider,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+  ) {}
+
+  private hash(challengeId: string, code: string) {
+    return hmac(this.config.APP_SECRET, `otp:${challengeId}:${code}`);
+  }
+
+  /** Rate-limited per phone and per IP, stored in Postgres so limits survive restarts and span instances. */
+  async issue(input: { mobile: string; purpose: OtpPurpose; invitationId?: string; ip?: string }) {
+    const now = this.clock.now();
+    const since = (ms: number) => new Date(now.getTime() - ms);
+    const [last, phone10, phoneDay, ipHour] = await Promise.all([
+      this.prisma.otpChallenge.findFirst({ where: { mobileNumber: input.mobile }, orderBy: { createdAt: 'desc' } }),
+      this.prisma.otpChallenge.count({ where: { mobileNumber: input.mobile, createdAt: { gte: since(10 * 60_000) } } }),
+      this.prisma.otpChallenge.count({ where: { mobileNumber: input.mobile, createdAt: { gte: since(86_400_000) } } }),
+      input.ip ? this.prisma.otpChallenge.count({ where: { requestIp: input.ip, createdAt: { gte: since(3_600_000) } } }) : 0,
+    ]);
+    if (last && now.getTime() - last.createdAt.getTime() < RESEND_COOLDOWN_MS) {
+      throw Errors.tooMany('Please wait 30 seconds before requesting another code.');
+    }
+    if (phone10 >= LIMITS.perPhone10Min || phoneDay >= LIMITS.perPhoneDay || ipHour >= LIMITS.perIpHour) {
+      throw Errors.tooMany();
+    }
+
+    const code = otpCode();
+    const id = randomUUID();
+    await this.prisma.otpChallenge.create({
+      data: {
+        id,
+        codeHash: this.hash(id, code),
+        mobileNumber: input.mobile,
+        purpose: input.purpose,
+        invitationId: input.invitationId ?? null,
+        expiresAt: new Date(now.getTime() + OTP_TTL_MS),
+        requestIp: input.ip ?? null,
+        createdAt: now,
+      },
+    });
+    await this.provider.send(input.mobile, code);
+
+    const expose = this.config.OTP_PROVIDER === 'dev' && this.config.EXPOSE_DEV_OTP && this.config.NODE_ENV !== 'production';
+    return { expiresInSeconds: OTP_TTL_MS / 1000, ...(expose ? { devCode: code } : {}) };
+  }
+
+  /**
+   * Verifies the latest live challenge for this phone/purpose (and invitation, if any).
+   * Attempts are counted atomically; a challenge is single-use.
+   */
+  async verify(input: { mobile: string; code: string; purpose: OtpPurpose; invitationId?: string }): Promise<void> {
+    const now = this.clock.now();
+    const challenge = await this.prisma.otpChallenge.findFirst({
+      where: {
+        mobileNumber: input.mobile,
+        purpose: input.purpose,
+        invitationId: input.invitationId ?? null,
+        consumedAt: null,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!challenge || challenge.expiresAt <= now) {
+      throw Errors.badRequest('OTP_EXPIRED', 'That code has expired. Please request a new one.');
+    }
+    // Atomically claim an attempt; fails once the limit is reached even under concurrent requests.
+    const claimed = await this.prisma.otpChallenge.updateMany({
+      where: { id: challenge.id, attempts: { lt: MAX_VERIFY_ATTEMPTS }, consumedAt: null },
+      data: { attempts: { increment: 1 } },
+    });
+    if (claimed.count === 0) throw Errors.tooMany('Too many incorrect attempts. Please request a new code.');
+
+    if (!/^\d{6}$/.test(input.code) || !safeEqualHex(this.hash(challenge.id, input.code), challenge.codeHash)) {
+      throw Errors.badRequest('OTP_INVALID', "That code isn't right. Please check and try again.");
+    }
+    const consumed = await this.prisma.otpChallenge.updateMany({
+      where: { id: challenge.id, consumedAt: null },
+      data: { consumedAt: now },
+    });
+    if (consumed.count === 0) throw Errors.badRequest('OTP_EXPIRED', 'That code has already been used. Please request a new one.');
+  }
+}
