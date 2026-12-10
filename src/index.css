@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Primary accent: a calm, trustworthy green */
+  --color-brand-50: #eefbf3;
+  --color-brand-100: #d5f5e1;
+  --color-brand-200: #ade9c6;
+  --color-brand-300: #78d6a4;
+  --color-brand-400: #43bc7e;
+  --color-brand-500: #20a163;
+  --color-brand-600: #14824f;
+  --color-brand-700: #126842;
+  --color-brand-800: #125337;
+  --color-brand-900: #10442f;
+
+  /* Warm neutrals for surfaces */
+  --color-canvas: #f7f8f5;
+
+  /* "You owe" uses a soft warm tone, never alarm red */
+  --color-owe-50: #fff7ed;
+  --color-owe-100: #ffedd5;
+  --color-owe-600: #c2570c;
+  --color-owe-700: #9a4410;
+
+  --shadow-card: 0 1px 2px rgb(16 24 20 / 0.04), 0 4px 16px rgb(16 24 20 / 0.05);
+  --shadow-float: 0 8px 24px rgb(20 130 79 / 0.32);
+
+  --animate-sheet-in: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fade-in: fade-in 180ms ease-out;
+
+  @keyframes sheet-in {
+    from { transform: translateY(24px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body {
+    @apply bg-canvas text-slate-900 font-sans antialiased;
+  }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
+
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
