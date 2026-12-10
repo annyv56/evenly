@@ -13,7 +13,11 @@ Only the web app needs to be public. Set `API_INTERNAL_URL` on the web app to th
 
 ## Before the first production deploy
 
-1. **SMS/WhatsApp provider (required).** At startup the config refuses `OTP_PROVIDER=dev`, `NOTIFICATION_PROVIDER=dev` and `EXPOSE_DEV_OTP` when `NODE_ENV=production`.
+1. **Sign-in codes and notifications.** At startup the config refuses `OTP_PROVIDER=dev`, `NOTIFICATION_PROVIDER=dev` and `EXPOSE_DEV_OTP` when `NODE_ENV=production`. Pick one:
+
+   **Demo deployment, no SMS (free).** Set `OTP_PROVIDER=screen`, `NOTIFICATION_PROVIDER=inapp` and `DEMO_MODE=true`. Codes are shown on screen, and reminders and updates go only to the in-app inbox. All other rules still apply: OTP expiry and limits, invitations tied to a number, creditor-only confirmation. But phone ownership is not verified, so use test data only.
+
+   **Real users: an SMS/WhatsApp provider.**
    - Implement the `OtpProvider` interface (`apps/api/src/auth/otp.provider.ts`) and the `NotificationSender` interface (`apps/api/src/notifications/sender.ts`) for your provider, for example MSG91, Gupshup or Twilio.
    - Add each one as a new enum value in `config.ts`.
    - Indian SMS requires DLT registration of the sender ID and every message template, including the OTP and reminder copy in `reminders/reminder-copy.ts`. This takes days, so start early.
@@ -31,8 +35,9 @@ DATABASE_URL=postgresql://…?sslmode=require
 APP_SECRET=…
 FRONTEND_BASE_URL=https://evenly.example     # used in invitation links
 CORS_ORIGINS=https://evenly.example
-OTP_PROVIDER=<your provider>
-NOTIFICATION_PROVIDER=<your provider>
+OTP_PROVIDER=<your provider>        # or: screen   (demo)
+NOTIFICATION_PROVIDER=<your provider>  # or: inapp  (demo)
+# DEMO_MODE=true                     # required with OTP_PROVIDER=screen
 REMINDER_TIMEZONE=Asia/Kolkata
 REMINDER_LOCAL_HOUR=10
 AI_PROVIDER=gemini|anthropic|none

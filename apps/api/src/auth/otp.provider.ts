@@ -19,3 +19,12 @@ export class DevOtpProvider implements OtpProvider {
     this.logger.warn(`[DEV ONLY] OTP for ${maskMobile(mobileE164)}: ${code}`);
   }
 }
+
+/**
+ * DEMO: sends nothing and logs nothing; the API returns the code so the app can show it on screen.
+ * This means sign-in does not prove the person owns the number. Production requires DEMO_MODE=true.
+ */
+export class ScreenOtpProvider implements OtpProvider {
+  readonly name = 'screen';
+  async send() {}
+}

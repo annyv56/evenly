@@ -63,8 +63,10 @@ export class OtpService {
     });
     await this.provider.send(input.mobile, code);
 
-    const expose = this.config.OTP_PROVIDER === 'dev' && this.config.EXPOSE_DEV_OTP && this.config.NODE_ENV !== 'production';
-    return { expiresInSeconds: OTP_TTL_MS / 1000, ...(expose ? { devCode: code } : {}) };
+    // Shown in the app: always for the on-screen (demo) provider; for the dev provider only when asked to.
+    const show =
+      this.config.OTP_PROVIDER === 'screen' || (this.config.OTP_PROVIDER === 'dev' && this.config.EXPOSE_DEV_OTP && this.config.NODE_ENV !== 'production');
+    return { expiresInSeconds: OTP_TTL_MS / 1000, ...(show ? { displayCode: code } : {}) };
   }
 
   /**

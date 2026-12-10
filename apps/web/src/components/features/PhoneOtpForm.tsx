@@ -5,8 +5,8 @@ import { api, ApiError } from '@/lib/api';
 import { Button, Field, FormError, OtpInput, TextInput } from '@/components/ui';
 
 interface Props {
-  /** Sends the OTP. Returns devCode only in development. */
-  send: (mobile: string) => Promise<{ expiresInSeconds: number; devCode?: string }>;
+  /** Sends the OTP. Returns displayCode when codes are shown on screen (demo or local development). */
+  send: (mobile: string) => Promise<{ expiresInSeconds: number; displayCode?: string }>;
   verify: (mobile: string, code: string) => Promise<void>;
   submitLabel?: string;
   mobileHint?: string;
@@ -17,7 +17,7 @@ export function PhoneOtpForm({ send, verify, submitLabel = 'Verify', mobileHint 
   const [step, setStep] = useState<'mobile' | 'code'>('mobile');
   const [mobile, setMobile] = useState('');
   const [code, setCode] = useState('');
-  const [devCode, setDevCode] = useState<string | null>(null);
+  const [displayCode, setDisplayCode] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
@@ -33,7 +33,7 @@ export function PhoneOtpForm({ send, verify, submitLabel = 'Verify', mobileHint 
     setError(null);
     try {
       const r = await send(mobile);
-      setDevCode(r.devCode ?? null);
+      setDisplayCode(r.displayCode ?? null);
       setStep('code');
       setCode('');
       setCooldown(30);
@@ -72,15 +72,15 @@ export function PhoneOtpForm({ send, verify, submitLabel = 'Verify', mobileHint 
       ) : (
         <>
           <p className="text-sm text-slate-600">
-            We sent a code to <span className="font-semibold text-slate-900">+91 {mobile.replace(/\D/g, '').slice(-10)}</span>.{' '}
+            {displayCode ? 'Code for' : 'We sent a code to'} <span className="font-semibold text-slate-900">+91 {mobile.replace(/\D/g, '').slice(-10)}</span>.{' '}
             <button type="button" className="font-medium text-brand-700" onClick={() => { setStep('mobile'); setError(null); }}>
               Change
             </button>
           </p>
           <OtpInput value={code} onChange={setCode} invalid={!!error} autoFocus />
-          {devCode && (
+          {displayCode && (
             <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
-              Development mode: no SMS is sent. Your code is <span className="font-mono font-bold">{devCode}</span>.
+              Demo: no SMS is sent. Your code is <span className="font-mono font-bold">{displayCode}</span>.
             </p>
           )}
           <button type="button" disabled={cooldown > 0 || busy} onClick={doSend} className="text-sm font-medium text-brand-700 disabled:text-slate-400">
@@ -97,5 +97,5 @@ export function PhoneOtpForm({ send, verify, submitLabel = 'Verify', mobileHint 
 }
 
 export const loginApi = {
-  send: (mobile: string) => api.post<{ expiresInSeconds: number; devCode?: string }>('/auth/send-otp', { mobile }),
+  send: (mobile: string) => api.post<{ expiresInSeconds: number; displayCode?: string }>('/auth/send-otp', { mobile }),
 };

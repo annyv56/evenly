@@ -36,7 +36,7 @@ describe('invitations', () => {
     expect(r.body.code).toBe('PHONE_MISMATCH');
     // Even with an OTP for their own number (from a normal login), accept refuses.
     const sent = await api().post('/api/v1/auth/send-otp').send({ mobile: intruder }).expect(200);
-    const acc = await api().post(`/api/v1/invitations/${token}/accept`).send({ mobile: intruder, code: sent.body.devCode }).expect(403);
+    const acc = await api().post(`/api/v1/invitations/${token}/accept`).send({ mobile: intruder, code: sent.body.displayCode }).expect(403);
     expect(acc.body.code).toBe('PHONE_MISMATCH');
     expect((await ctx.prisma.groupMember.findUniqueOrThrow({ where: { id: s.ids.aman } })).status).toBe('INVITED');
   });

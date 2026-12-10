@@ -35,14 +35,14 @@ describe('auth', () => {
     const mobile = phone();
     const http = request(ctx.app.getHttpServer());
     const sent = await http.post('/api/v1/auth/send-otp').send({ mobile }).expect(200);
-    const wrong = sent.body.devCode === '000000' ? '111111' : '000000';
+    const wrong = sent.body.displayCode === '000000' ? '111111' : '000000';
     for (let i = 0; i < 5; i++) {
       const r = await request(ctx.app.getHttpServer()).post('/api/v1/auth/verify-otp').send({ mobile, code: wrong });
       expect(r.status).toBe(400);
       expect(r.body.code).toBe('OTP_INVALID');
     }
     // Even the right code no longer works on this challenge.
-    const locked = await request(ctx.app.getHttpServer()).post('/api/v1/auth/verify-otp').send({ mobile, code: sent.body.devCode });
+    const locked = await request(ctx.app.getHttpServer()).post('/api/v1/auth/verify-otp').send({ mobile, code: sent.body.displayCode });
     expect(locked.status).toBe(429);
   });
 
@@ -50,12 +50,12 @@ describe('auth', () => {
     const mobile = phone();
     const sent = await request(ctx.app.getHttpServer()).post('/api/v1/auth/send-otp').send({ mobile }).expect(200);
     ctx.clock.set(new Date(ctx.clock.now().getTime() + 6 * 60_000));
-    const r = await request(ctx.app.getHttpServer()).post('/api/v1/auth/verify-otp').send({ mobile, code: sent.body.devCode });
+    const r = await request(ctx.app.getHttpServer()).post('/api/v1/auth/verify-otp').send({ mobile, code: sent.body.displayCode });
     expect(r.body.code).toBe('OTP_EXPIRED');
 
     const sent2 = await request(ctx.app.getHttpServer()).post('/api/v1/auth/send-otp').send({ mobile }).expect(200);
-    await request(ctx.app.getHttpServer()).post('/api/v1/auth/verify-otp').send({ mobile, code: sent2.body.devCode }).expect(200);
-    const reuse = await request(ctx.app.getHttpServer()).post('/api/v1/auth/verify-otp').send({ mobile, code: sent2.body.devCode });
+    await request(ctx.app.getHttpServer()).post('/api/v1/auth/verify-otp').send({ mobile, code: sent2.body.displayCode }).expect(200);
+    const reuse = await request(ctx.app.getHttpServer()).post('/api/v1/auth/verify-otp').send({ mobile, code: sent2.body.displayCode });
     expect(reuse.status).toBe(400);
   });
 

@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { APP_CONFIG, type AppConfig } from '../config/config.ts';
+import { Injectable, Inject } from '@nestjs/common';
 import type { Tx } from '../prisma/prisma.service.ts';
 import type { DeliveryChannel } from '../generated/prisma/client.ts';
 import { Clock } from '../common/clock.ts';
@@ -32,7 +33,10 @@ export interface NotifyInput {
  */
 @Injectable()
 export class NotificationsService {
-  constructor(private readonly clock: Clock) {}
+  constructor(
+    private readonly clock: Clock,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+  ) {}
 
   /** Returns the notification id, or null if one with this dedupe key already existed. */
   async notify(tx: Tx, n: NotifyInput): Promise<string | null> {
@@ -42,9 +46,11 @@ export class NotificationsService {
       ON CONFLICT (dedupe_key) DO NOTHING
       RETURNING id`;
     const id = rows[0]?.id ?? null;
-    if (id && n.channels?.length) {
+    // In-app-only mode: nothing is queued for SMS, so nothing can be wrongly marked as delivered.
+    const channels = this.config.NOTIFICATION_PROVIDER === 'inapp' ? [] : (n.channels ?? []);
+    if (id && channels.length) {
       await tx.notificationDelivery.createMany({
-        data: n.channels.map((channel) => ({ notificationId: id, channel, nextAttemptAt: this.clock.now(), createdAt: this.clock.now() })),
+        data: channels.map((channel) => ({ notificationId: id, channel, nextAttemptAt: this.clock.now(), createdAt: this.clock.now() })),
         skipDuplicates: true,
       });
     }

@@ -8,7 +8,7 @@ import { AllExceptionsFilter } from './common/http-exception.filter.ts';
 import { PrismaService } from './prisma/prisma.service.ts';
 import { AuthController } from './auth/auth.controller.ts';
 import { AuthGuard } from './auth/auth.guard.ts';
-import { DevOtpProvider, OTP_PROVIDER } from './auth/otp.provider.ts';
+import { DevOtpProvider, ScreenOtpProvider, OTP_PROVIDER } from './auth/otp.provider.ts';
 import { OtpService } from './auth/otp.service.ts';
 import { SessionService } from './auth/session.service.ts';
 import { UsersController } from './users/users.controller.ts';
@@ -77,7 +77,7 @@ export class AppModule {
             config.AI_PROVIDER === 'anthropic' ? new AnthropicReceiptExtractor(config) : config.AI_PROVIDER === 'gemini' ? new GeminiReceiptExtractor(config) : null,
         },
         ReceiptsService,
-        { provide: OTP_PROVIDER, useFactory: () => new DevOtpProvider() },
+        { provide: OTP_PROVIDER, useFactory: () => (config.OTP_PROVIDER === 'screen' ? new ScreenOtpProvider() : new DevOtpProvider()) },
         { provide: APP_GUARD, useClass: ThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_FILTER, useClass: AllExceptionsFilter },

@@ -50,7 +50,7 @@ export function phone(): string {
 export async function login(ctx: TestContext, mobile: string, name?: string): Promise<TestAgent> {
   const agent = request.agent(ctx.app.getHttpServer());
   const sent = await agent.post('/api/v1/auth/send-otp').send({ mobile }).expect(200);
-  await agent.post('/api/v1/auth/verify-otp').send({ mobile, code: sent.body.devCode }).expect(200);
+  await agent.post('/api/v1/auth/verify-otp').send({ mobile, code: sent.body.displayCode }).expect(200);
   if (name) await agent.patch('/api/v1/users/me').send({ name }).expect(200);
   ctx.clock.set(new Date(ctx.clock.now().getTime() + 31_000));
   return agent;
@@ -61,7 +61,7 @@ export async function acceptInvite(ctx: TestContext, url: string, mobile: string
   const token = url.split('/invite/')[1]!;
   const agent = request.agent(ctx.app.getHttpServer());
   const sent = await agent.post(`/api/v1/invitations/${token}/verify`).send({ mobile }).expect(200);
-  await agent.post(`/api/v1/invitations/${token}/accept`).send({ mobile, code: sent.body.devCode }).expect(200);
+  await agent.post(`/api/v1/invitations/${token}/accept`).send({ mobile, code: sent.body.displayCode }).expect(200);
   ctx.clock.set(new Date(ctx.clock.now().getTime() + 31_000));
   return agent;
 }

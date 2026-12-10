@@ -16,10 +16,18 @@ const schema = z
     CORS_ORIGINS: z.string().default('http://localhost:3000'),
     SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
     INVITATION_TTL_DAYS: z.coerce.number().int().min(1).max(60).default(14),
-    OTP_PROVIDER: z.enum(['dev']).default('dev'),
+    /**
+     * dev: logs the code (local development only).
+     * screen: shows the code in the app instead of texting it. No SMS needed, but it does NOT prove the
+     *   person owns the number, so it is only allowed in production together with DEMO_MODE=true.
+     */
+    OTP_PROVIDER: z.enum(['dev', 'screen']).default('dev'),
     /** Dev only: return the OTP in the API response so local/e2e flows work without SMS. */
     EXPOSE_DEV_OTP: bool,
-    NOTIFICATION_PROVIDER: z.enum(['dev']).default('dev'),
+    /** dev: logs external messages. inapp: reminders and updates go to the in-app inbox only (no SMS). */
+    NOTIFICATION_PROVIDER: z.enum(['dev', 'inapp']).default('dev'),
+    /** Explicit acknowledgement that this deployment is a demo: sign-in codes are shown on screen, not texted. */
+    DEMO_MODE: bool,
     REMINDER_TIMEZONE: z.string().default('Asia/Kolkata'),
     REMINDER_LOCAL_HOUR: z.coerce.number().int().min(0).max(23).default(10),
     WORKER_INTERVAL_MS: z.coerce.number().int().min(1000).default(60_000),
@@ -35,9 +43,10 @@ const schema = z
   })
   .superRefine((c, ctx) => {
     if (c.NODE_ENV === 'production') {
-      if (c.OTP_PROVIDER === 'dev') ctx.addIssue({ code: 'custom', message: 'The dev OTP provider cannot run in production. Configure a real SMS provider.' });
+      if (c.OTP_PROVIDER === 'dev') ctx.addIssue({ code: 'custom', message: 'The dev OTP provider cannot run in production. Use a real SMS provider, or OTP_PROVIDER=screen with DEMO_MODE=true.' });
+      if (c.OTP_PROVIDER === 'screen' && !c.DEMO_MODE) ctx.addIssue({ code: 'custom', message: 'OTP_PROVIDER=screen does not verify phone ownership; set DEMO_MODE=true to confirm this is a demo deployment.' });
       if (c.EXPOSE_DEV_OTP) ctx.addIssue({ code: 'custom', message: 'EXPOSE_DEV_OTP must be off in production.' });
-      if (c.NOTIFICATION_PROVIDER === 'dev') ctx.addIssue({ code: 'custom', message: 'The dev notification provider cannot run in production.' });
+      if (c.NOTIFICATION_PROVIDER === 'dev') ctx.addIssue({ code: 'custom', message: 'The dev notification provider cannot run in production. Use NOTIFICATION_PROVIDER=inapp or a real provider.' });
     }
     if (c.AI_PROVIDER !== 'none' && !c.AI_API_KEY) ctx.addIssue({ code: 'custom', message: `AI_API_KEY is required when AI_PROVIDER=${c.AI_PROVIDER}` });
   })
