@@ -24,7 +24,7 @@ export class SessionService {
     const token = randomToken();
     const now = this.clock.now();
     await this.prisma.session.create({
-      data: { userId, tokenHash: sha256(token), expiresAt: new Date(now.getTime() + this.ttlMs()), userAgent: userAgent?.slice(0, 256) ?? null },
+      data: { userId, tokenHash: sha256(token), expiresAt: new Date(now.getTime() + this.ttlMs()), userAgent: userAgent?.slice(0, 256) ?? null, createdAt: now, lastUsedAt: now },
     });
     return token;
   }

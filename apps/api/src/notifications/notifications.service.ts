@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Tx } from '../prisma/prisma.service.ts';
 import type { DeliveryChannel } from '../generated/prisma/client.ts';
+import { Clock } from '../common/clock.ts';
 
 export type NotificationType =
   | 'EXPENSE_ADDED'
@@ -31,17 +32,19 @@ export interface NotifyInput {
  */
 @Injectable()
 export class NotificationsService {
+  constructor(private readonly clock: Clock) {}
+
   /** Returns the notification id, or null if one with this dedupe key already existed. */
   async notify(tx: Tx, n: NotifyInput): Promise<string | null> {
     const rows = await tx.$queryRaw<{ id: string }[]>`
       INSERT INTO notifications (id, user_id, type, title, message, reference_id, link, dedupe_key, created_at)
-      VALUES (gen_random_uuid(), ${n.userId}::uuid, ${n.type}, ${n.title}, ${n.message}, ${n.referenceId ?? null}::uuid, ${n.link ?? null}, ${n.dedupeKey}, now())
+      VALUES (gen_random_uuid(), ${n.userId}::uuid, ${n.type}, ${n.title}, ${n.message}, ${n.referenceId ?? null}::uuid, ${n.link ?? null}, ${n.dedupeKey}, ${this.clock.now()})
       ON CONFLICT (dedupe_key) DO NOTHING
       RETURNING id`;
     const id = rows[0]?.id ?? null;
     if (id && n.channels?.length) {
       await tx.notificationDelivery.createMany({
-        data: n.channels.map((channel) => ({ notificationId: id, channel })),
+        data: n.channels.map((channel) => ({ notificationId: id, channel, nextAttemptAt: this.clock.now(), createdAt: this.clock.now() })),
         skipDuplicates: true,
       });
     }

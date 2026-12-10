@@ -32,13 +32,13 @@ export class GroupsService {
     const now = this.clock.now();
 
     const group = await this.prisma.tx(async (tx) => {
-      const g = await tx.group.create({ data: { name: input.name, createdById: user.id } });
+      const g = await tx.group.create({ data: { name: input.name, createdById: user.id, createdAt: now } });
       await tx.groupMember.create({
-        data: { groupId: g.id, userId: user.id, displayName: user.name!, mobileNumber: user.mobileNumber, membershipType: 'REGISTERED', status: 'ACTIVE', joinedAt: now },
+        data: { groupId: g.id, userId: user.id, displayName: user.name!, mobileNumber: user.mobileNumber, membershipType: 'REGISTERED', status: 'ACTIVE', joinedAt: now, createdAt: now },
       });
       if (input.members.length) {
         await tx.groupMember.createMany({
-          data: input.members.map((m) => ({ groupId: g.id, displayName: m.name, mobileNumber: m.mobile, status: 'INVITED' as const })),
+          data: input.members.map((m, i) => ({ groupId: g.id, displayName: m.name, mobileNumber: m.mobile, status: 'INVITED' as const, createdAt: new Date(now.getTime() + i + 1) })),
         });
       }
       await this.audit.log(tx, { actorUserId: user.id, action: 'GROUP_CREATED', entityType: 'group', entityId: g.id, groupId: g.id, data: { memberCount: input.members.length + 1 } });
@@ -126,7 +126,7 @@ export class GroupsService {
           // Re-adding someone who left keeps their history attached to the same member row.
           return tx.groupMember.update({ where: { id: existing.id }, data: { status: 'INVITED', userId: null, leftAt: null, displayName: input.name, joinedAt: null } });
         }
-        const m = await tx.groupMember.create({ data: { groupId, displayName: input.name, mobileNumber: input.mobile, status: 'INVITED' } });
+        const m = await tx.groupMember.create({ data: { groupId, displayName: input.name, mobileNumber: input.mobile, status: 'INVITED', createdAt: this.clock.now() } });
         await this.audit.log(tx, { actorUserId: user.id, action: 'MEMBERSHIP_CHANGED', entityType: 'group_member', entityId: m.id, groupId, data: { change: 'added' } });
         return m;
       });

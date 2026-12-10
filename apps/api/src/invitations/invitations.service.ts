@@ -46,6 +46,7 @@ export class InvitationsService {
           tokenHash: sha256(token),
           createdById: user.id,
           expiresAt: new Date(now.getTime() + this.config.INVITATION_TTL_DAYS * 86_400_000),
+          createdAt: now,
         },
       });
       await this.audit.log(tx, { actorUserId: user.id, action: 'INVITATION_CREATED', entityType: 'invitation', entityId: inv.id, groupId, data: { memberId } });

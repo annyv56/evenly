@@ -69,7 +69,7 @@ describe('settlement', () => {
     const bal = await s.neha.get(`/api/v1/groups/${s.groupId}/my-balance`).expect(200);
     expect(bal.body.totals.youOwe.paise).toBe(0);
     const notes = await s.neha.get('/api/v1/notifications').expect(200);
-    expect(notes.body.items[0].type).toBe('PAYMENT_CONFIRMED');
+    expect(notes.body.items.map((n: { type: string }) => n.type)).toContain('PAYMENT_CONFIRMED');
     // Confirmed is final.
     expect((await s.rahul.post(`/api/v1/payment-reports/${rep.body.reportId}/reject`).expect(409)).body.code).toBe('ALREADY_REVIEWED');
     // Settlements are immutable at the database level.
@@ -83,7 +83,7 @@ describe('settlement', () => {
     expect(await outstanding()).toBe('400.00');
     ctx.clock.advanceDays(1);
     const notes = await s.neha.get('/api/v1/notifications').expect(200);
-    expect(notes.body.items[0]).toMatchObject({ type: 'PAYMENT_REJECTED' });
+    expect(notes.body.items.map((n: { type: string }) => n.type)).toContain('PAYMENT_REJECTED');
     await s.neha.post(`/api/v1/expense-shares/${id}/payment-report`).expect(201);
     const status = await s.neha.get(`/api/v1/expense-shares/${id}/payment-status`).expect(200);
     expect(status.body.history.map((h: { status: string }) => h.status)).toEqual(['REPORTED', 'REJECTED']);

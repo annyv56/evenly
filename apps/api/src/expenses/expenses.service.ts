@@ -95,6 +95,7 @@ export class ExpensesService {
             category: input.category || null,
             receiptReference: input.receiptReference || null,
             idempotencyKey: idempotencyKey ?? null,
+            createdAt: this.clock.now(),
           },
         });
         await this.writeLedger(tx, expense.id, c);
@@ -129,6 +130,8 @@ export class ExpensesService {
         creditorMemberId: r.creditorId,
         shareAmount: dec(r.amount),
         outstandingAmount: dec(r.debtorId === r.creditorId ? 0 : r.amount),
+        createdAt: this.clock.now(),
+        remindersNotBefore: this.clock.now(),
       })),
     });
   }
@@ -223,6 +226,8 @@ export class ExpensesService {
             creditorMemberId: r.creditorId,
             shareAmount: dec(r.amount),
             outstandingAmount: dec(r.debtorId === r.creditorId ? 0 : r.amount),
+            createdAt: this.clock.now(),
+            remindersNotBefore: this.clock.now(),
           })),
         });
       }
