@@ -26,6 +26,7 @@ import { NotificationsController } from './notifications/notifications.controlle
 import { NotificationsService } from './notifications/notifications.service.ts';
 import { HealthController } from './health/health.controller.ts';
 import { AnthropicReceiptExtractor, RECEIPT_EXTRACTOR } from './receipts/receipt-extractor.ts';
+import { GeminiReceiptExtractor } from './receipts/gemini-receipt-extractor.ts';
 import { ReceiptsController } from './receipts/receipts.controller.ts';
 import { ReceiptsService } from './receipts/receipts.service.ts';
 
@@ -72,7 +73,8 @@ export class AppModule {
       providers: [
         {
           provide: RECEIPT_EXTRACTOR,
-          useFactory: () => (config.AI_PROVIDER === 'anthropic' ? new AnthropicReceiptExtractor(config) : null),
+          useFactory: () =>
+            config.AI_PROVIDER === 'anthropic' ? new AnthropicReceiptExtractor(config) : config.AI_PROVIDER === 'gemini' ? new GeminiReceiptExtractor(config) : null,
         },
         ReceiptsService,
         { provide: OTP_PROVIDER, useFactory: () => new DevOtpProvider() },

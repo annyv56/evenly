@@ -19,7 +19,7 @@ Only the web app needs to be public. Set `API_INTERNAL_URL` on the web app to th
    - Indian SMS requires DLT registration of the sender ID and every message template, including the OTP and reminder copy in `reminders/reminder-copy.ts`. This takes days, so start early.
    - Throw `TemporaryDeliveryError` for retryable failures, so the outbox retries them.
 2. **Secrets.** Generate `APP_SECRET` with at least 32 random bytes. Rotating it only invalidates OTP codes that are still pending; sessions and invitation links keep working. Keep it, `DATABASE_URL` and `AI_API_KEY` in your platform's secret manager, never in the repo or images.
-3. **AI (optional).** Set `AI_PROVIDER=anthropic` and `AI_API_KEY`. `AI_MODEL` defaults to `claude-opus-5-5`, and `AI_DAILY_LIMIT_PER_USER` defaults to 30. Leave `AI_BASE_URL` unset. When AI is off, the scan button is hidden and everything else works.
+3. **AI (optional).** Set `AI_PROVIDER=gemini` (default model `gemini-3.5-flash`, with `gemini-3.5-flash-lite` as fallback when busy) or `AI_PROVIDER=anthropic` (default `claude-opus-5-5`), plus `AI_API_KEY`. `AI_DAILY_LIMIT_PER_USER` defaults to 30. Leave `AI_BASE_URL` unset. When AI is off, the scan button is hidden and everything else works.
 
 ## Environment
 
@@ -35,7 +35,7 @@ OTP_PROVIDER=<your provider>
 NOTIFICATION_PROVIDER=<your provider>
 REMINDER_TIMEZONE=Asia/Kolkata
 REMINDER_LOCAL_HOUR=10
-AI_PROVIDER=anthropic|none
+AI_PROVIDER=gemini|anthropic|none
 AI_API_KEY=…
 ```
 

@@ -14,9 +14,9 @@ export interface ReceiptExtractor {
 
 export const RECEIPT_EXTRACTOR = Symbol('RECEIPT_EXTRACTOR');
 
-const unavailable = (message = 'Receipt scanning is unavailable right now. You can still enter the expense yourself.') =>
+export const unavailable = (message = 'Receipt scanning is unavailable right now. You can still enter the expense yourself.') =>
   new AppError(HttpStatus.SERVICE_UNAVAILABLE, 'AI_UNAVAILABLE', message);
-const unreadable = (message = "We couldn't read this receipt. Try a sharper photo, or enter the details yourself.") =>
+export const unreadable = (message = "We couldn't read this receipt. Try a sharper photo, or enter the details yourself.") =>
   new AppError(HttpStatus.UNPROCESSABLE_ENTITY, 'RECEIPT_UNREADABLE', message);
 
 /** Calls the Claude API with a schema-constrained output. Returns raw (unnormalized) fields only. */

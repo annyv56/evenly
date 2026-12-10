@@ -34,7 +34,7 @@ evenly/
 | Queue / scheduler | **One mechanism: PostgreSQL.** Reminder checkpoints sit in `reminder_events` with a unique key on `(expense_share_id, reminder_day)`. Deliveries go through a `notification_deliveries` outbox claimed with `FOR UPDATE SKIP LOCKED`, with retries and backoff. The worker is a separate process with a tick loop. Swapping to SQS/EventBridge later only touches the worker | No extra infrastructure. Exactly-once checkpoint creation comes from the DB constraint |
 | Payment state | `PENDING → REPORTED → CONFIRMED` or `REJECTED → PENDING`. Opening UPI changes nothing. A report changes nothing about the balance. Only the creditor's confirmation inserts a `settlement` and decrements `outstanding_amount`, in one transaction with row locks | Correct and auditable |
 | Edits | Editing or cancelling an expense is refused (409) while any share has a pending report or a confirmed settlement. Corrections after settlement are an explicit future workflow | No silent reversal of money |
-| AI (phase 7) | `ReceiptExtractor` interface with an Anthropic adapter that forces a structured tool schema, validated with zod. Results are returned for user review and **never saved automatically**. The AI never sees participants and never splits | PRD section 15 |
+| AI (phase 7) | `ReceiptExtractor` interface with Gemini and Anthropic adapters, both using a JSON-schema structured output and re-validated with zod. Results are returned for user review and **never saved automatically**. The AI never sees participants and never splits | PRD section 15 |
 
 ## 3. Phases
 
@@ -54,7 +54,7 @@ Each phase ends with type-check, lint and tests passing, and a commit. **Status:
 | Need | Used for | Without it |
 | --- | --- | --- |
 | SMS OTP provider (MSG91 / Twilio) and DLT-registered sender ID for India | Real OTP delivery | The dev OTP adapter works locally but is refused in production |
-| AI API key (Anthropic) | Receipt extraction | The feature returns a clear "not configured" state. Covered by tests with a stubbed HTTP client |
+| AI API key (Gemini or Anthropic) | Receipt extraction | The feature returns a clear "not configured" state. Covered by tests with a stubbed HTTP client |
 | Managed Postgres and hosting (e.g. Vercel + Render/Fly/ECS) | Deployment | Runs locally and in Docker |
 | Web push VAPID keys (optional) | Push notifications | In-app notifications and SMS still work |
 

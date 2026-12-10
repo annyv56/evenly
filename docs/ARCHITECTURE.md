@@ -8,7 +8,7 @@
       ▼
  Next.js web (apps/web) ── rewrites /api/* ──▶ NestJS API (apps/api) ──▶ PostgreSQL
                                                    │                        ▲
-                                                   │ Claude API             │ claims due work
+                                                   │ Gemini / Claude API    │ claims due work
                                                    ▼ (receipt scan only)    │ (SKIP LOCKED)
                                                                       Worker (apps/api/src/worker.ts)
                                                                         • reminder scheduler (days 3/5/7)
@@ -83,11 +83,11 @@ Confirming locks the share rows with `SELECT … FOR UPDATE`, re-checks the stat
 
 1. `POST /groups/:id/receipts/extract`, multipart field `file`. Members only.
 2. The file type is identified from its bytes: JPEG, PNG, WebP or PDF, at most 5 MB. The browser first re-encodes photos to at most 2000 px, which also strips EXIF data.
-3. The extractor calls the Claude API through the official SDK, using a Zod schema as the structured output format:
+3. The extractor calls Gemini (`@google/genai`, with a JSON response schema and a fallback model when busy) or the Claude API (`@anthropic-ai/sdk`, with a Zod structured output format), whichever `AI_PROVIDER` selects. In both cases:
    - Money comes back as strings.
    - The prompt says to return `null` rather than guess.
    - The receipt's text is treated as data, never as instructions.
-   - Server-side refusal fallback is enabled.
+   - The response is validated again against the same Zod schema before use.
 4. `normalizeExtraction` validates every value with `@evenly/core`. Bad values become `null` with a plain-language warning. It also flags item totals that don't match, future dates and non-INR bills.
 5. The response is a **draft** containing the title, amount, date, note, items and warnings. It never includes payers, participants or a split. Nothing is written except an audit row with usage metadata, which also feeds the per-user daily limit.
 6. The web form prefills the fields and marks each one "From your receipt. Please check." The usual Save button and server validation apply.

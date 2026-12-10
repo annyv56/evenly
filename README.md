@@ -76,11 +76,11 @@ In development, no SMS is sent:
 Receipt scanning is off by default. To try it, set the following in `apps/api/.env`:
 
 ```
-AI_PROVIDER=anthropic
+AI_PROVIDER=gemini
 AI_API_KEY=<your key>
 ```
 
-To get a key, create one in the Claude Console. Never commit it.
+Get a free key in Google AI Studio. `AI_PROVIDER=anthropic` with a Claude Console key also works. Never commit a key.
 
 ## Checks
 

@@ -23,12 +23,15 @@ const schema = z
     REMINDER_TIMEZONE: z.string().default('Asia/Kolkata'),
     REMINDER_LOCAL_HOUR: z.coerce.number().int().min(0).max(23).default(10),
     WORKER_INTERVAL_MS: z.coerce.number().int().min(1000).default(60_000),
-    AI_PROVIDER: z.enum(['anthropic', 'none']).default('none'),
+    AI_PROVIDER: z.enum(['anthropic', 'gemini', 'none']).default('none'),
     AI_API_KEY: z.string().optional(),
-    AI_MODEL: z.string().default('claude-opus-5-5'),
+    /** Defaults per provider: claude-opus-5-5 (anthropic), gemini-3.5-flash (gemini). */
+    AI_MODEL: z.string().optional(),
     // Receipt scans per user per rolling 24h (counted from the audit log, so it holds across instances).
     AI_DAILY_LIMIT_PER_USER: z.coerce.number().int().positive().default(30),
     AI_BASE_URL: z.string().url().optional(),
+    /** Gemini only: tried when the main model is overloaded or rate-limited. Set to "none" to disable. */
+    AI_FALLBACK_MODEL: z.string().default('gemini-3.5-flash-lite'),
   })
   .superRefine((c, ctx) => {
     if (c.NODE_ENV === 'production') {
@@ -36,8 +39,12 @@ const schema = z
       if (c.EXPOSE_DEV_OTP) ctx.addIssue({ code: 'custom', message: 'EXPOSE_DEV_OTP must be off in production.' });
       if (c.NOTIFICATION_PROVIDER === 'dev') ctx.addIssue({ code: 'custom', message: 'The dev notification provider cannot run in production.' });
     }
-    if (c.AI_PROVIDER === 'anthropic' && !c.AI_API_KEY) ctx.addIssue({ code: 'custom', message: 'AI_API_KEY is required when AI_PROVIDER=anthropic' });
-  });
+    if (c.AI_PROVIDER !== 'none' && !c.AI_API_KEY) ctx.addIssue({ code: 'custom', message: `AI_API_KEY is required when AI_PROVIDER=${c.AI_PROVIDER}` });
+  })
+  .transform((c) => ({
+    ...c,
+    AI_MODEL: c.AI_MODEL ?? (c.AI_PROVIDER === 'gemini' ? 'gemini-3.5-flash' : 'claude-opus-5-5'),
+  }));
 
 export type AppConfig = z.infer<typeof schema>;
 

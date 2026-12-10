@@ -62,16 +62,19 @@ describe('normalizeExtraction', () => {
 class StubAi {
   server!: Server;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- arbitrary JSON captured from the SDK, inspected by the assertions
-  requests: { headers: IncomingMessage['headers']; body: Record<string, any> }[] = [];
+  requests: { url: string; headers: IncomingMessage['headers']; body: Record<string, any> }[] = [];
+  /** One-off replies served before `reply`, in order. */
+  queue: { status: number; body: unknown }[] = [];
   reply: { status: number; body: unknown } = { status: 200, body: null };
 
   async start() {
     this.server = createServer(async (req, res) => {
       const chunks: Buffer[] = [];
       for await (const c of req) chunks.push(c as Buffer);
-      this.requests.push({ headers: req.headers, body: JSON.parse(Buffer.concat(chunks).toString()) });
-      res.writeHead(this.reply.status, { 'content-type': 'application/json' });
-      res.end(JSON.stringify(this.reply.body));
+      this.requests.push({ url: req.url ?? '', headers: req.headers, body: JSON.parse(Buffer.concat(chunks).toString()) });
+      const reply = this.queue.shift() ?? this.reply;
+      res.writeHead(reply.status, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(reply.body));
     });
     this.server.listen(0, '127.0.0.1');
     await once(this.server, 'listening');
@@ -86,6 +89,9 @@ class StubAi {
         usage: { input_tokens: 10, output_tokens: 10 },
       },
     };
+  }
+  geminiAnswer(extraction: unknown, finishReason = 'STOP') {
+    this.reply = { status: 200, body: { candidates: [{ content: { role: 'model', parts: [{ text: JSON.stringify(extraction) }] }, finishReason }] } };
   }
   fail(status: number) {
     this.reply = { status, body: { type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } } };
@@ -168,6 +174,63 @@ describe('receipt extraction API', () => {
     for (let i = 0; i < 3; i++) await s.rahul.post(url()).attach('file', JPEG, 'a.jpg').expect(200);
     await s.rahul.post(url()).attach('file', JPEG, 'a.jpg').expect(429);
     await s.neha.post(url()).attach('file', JPEG, 'a.jpg').expect(200);
+  });
+});
+
+describe('receipt extraction with Gemini', () => {
+  const ai = new StubAi();
+  let ctx: TestContext;
+  let s: Scenario;
+  const url = () => `/api/v1/groups/${s.groupId}/receipts/extract`;
+
+  beforeAll(async () => {
+    const base = await ai.start();
+    ctx = await setupApp(undefined, configWith({ AI_PROVIDER: 'gemini', AI_API_KEY: 'gm-test-not-real', AI_BASE_URL: base }));
+  });
+  afterAll(async () => {
+    await ctx.app.close();
+    ai.server.close();
+  });
+  beforeEach(async () => {
+    await resetDb(ctx.prisma);
+    ai.requests = [];
+    ai.queue = [];
+    ai.geminiAnswer(receipt());
+    s = await friendsGroup(ctx);
+  });
+
+  it('sends the image with a JSON schema and returns the same reviewable draft', async () => {
+    const res = await s.neha.post(url()).attach('file', JPEG, { filename: 'bill.jpg', contentType: 'image/jpeg' }).expect(200);
+    expect(res.body.draft).toMatchObject({ title: 'Toit Brewpub', amount: '2180.50', expenseDate: '2026-11-28' });
+    expect(await ctx.prisma.expense.count()).toBe(0);
+    const [req] = ai.requests;
+    expect(req.headers['x-goog-api-key']).toBe('gm-test-not-real');
+    expect(req.body.contents[0].parts[0]).toEqual({ inlineData: { mimeType: 'image/jpeg', data: JPEG.toString('base64') } });
+    expect(req.body.generationConfig.responseMimeType).toBe('application/json');
+    expect(req.body.generationConfig.responseJsonSchema.required).toEqual(expect.arrayContaining(['total', 'items', 'is_receipt']));
+    expect(JSON.stringify(req.body.systemInstruction)).toContain('return null');
+  });
+
+  it('rejects output that does not match the schema, and safety stops', async () => {
+    ai.geminiAnswer({ merchant: 'x', total: 12.5 });
+    expect((await s.rahul.post(url()).attach('file', JPEG, 'a.jpg').expect(422)).body.code).toBe('RECEIPT_UNREADABLE');
+    ai.geminiAnswer(receipt(), 'SAFETY');
+    expect((await s.rahul.post(url()).attach('file', JPEG, 'a.jpg').expect(422)).body.code).toBe('RECEIPT_UNREADABLE');
+  });
+
+  it('falls back to the lighter model when the main one is overloaded', async () => {
+    const busy = { status: 503, body: { error: { code: 503, status: 'UNAVAILABLE', message: 'high demand' } } };
+    ai.queue = [busy, busy]; // the SDK retries once, then the fallback model is tried
+    const res = await s.rahul.post(url()).attach('file', JPEG, 'a.jpg').expect(200);
+    expect(res.body.draft.amount).toBe('2180.50');
+    expect(ai.requests.map((r) => r.url.match(/models\/([^:]+)/)?.[1])).toEqual(['gemini-3.5-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite']);
+  });
+
+  it('maps a rejected key to a calm 503', async () => {
+    ai.fail(403);
+    const res = await s.rahul.post(url()).attach('file', JPEG, 'a.jpg').expect(503);
+    expect(res.body.code).toBe('AI_UNAVAILABLE');
+    expect(JSON.stringify(res.body)).not.toContain('gm-test');
   });
 });
 
