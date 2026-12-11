@@ -1,0 +1,54 @@
+# Render Blueprint for the Evenly API (New > Blueprint, pick this repository).
+# One free web service runs the API and, with RUN_WORKER_IN_API, the reminder/notification loop,
+# because background workers are not on Render's free plan. Values marked "sync: false" are
+# secrets or deployment-specific: Render asks for them when the Blueprint is created.
+services:
+  - type: web
+    name: evenly-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build -w @evenly/core && npm run build -w @evenly/api
+    # Migrations run before every start; they are additive and safe to repeat.
+    startCommand: npm run db:migrate -w @evenly/api && npm run start -w @evenly/api
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: APP_SECRET
+        generateValue: true
+      # Supabase > Connect > Session pooler, with ?sslmode=require at the end.
+      - key: DATABASE_URL
+        sync: false
+      # Supabase > Database settings > SSL configuration > Download certificate; paste the file's contents.
+      - key: DATABASE_CA_CERT
+        sync: false
+      - key: DATABASE_POOL_SIZE
+        value: "5"
+      # The web app's address, e.g. https://evenly-xyz.vercel.app (used in invitation links).
+      - key: FRONTEND_BASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      # Requests arrive through Vercel's proxy and then Render's.
+      - key: TRUST_PROXY_HOPS
+        value: "2"
+      - key: OTP_IP_LIMIT_PER_HOUR
+        value: "100"
+      # Demo mode: sign-in codes shown on screen, notifications in the app only. Test data only.
+      - key: OTP_PROVIDER
+        value: screen
+      - key: NOTIFICATION_PROVIDER
+        value: inapp
+      - key: DEMO_MODE
+        value: "true"
+      - key: RUN_WORKER_IN_API
+        value: "true"
+      - key: REMINDER_TIMEZONE
+        value: Asia/Kolkata
+      - key: AI_PROVIDER
+        value: gemini
+      - key: AI_API_KEY
+        sync: false

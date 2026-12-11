@@ -117,7 +117,7 @@ npm run e2e -w @evenly/web
 - **Reminders run on the server.** A worker sends reminders on days 3, 5 and 7 at 10:00 IST. Each (share, day) pair is recorded under a unique constraint, so a retry or a second worker never sends twice. Delivery goes through an outbox with retries.
 - **AI suggests; people decide.** A receipt scan only prefills the title, amount, date and note, and each prefilled field is marked "please check". The AI never picks payers, participants or the split, and nothing is saved until the person taps Save.
 
-More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and production setup is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). To put the app online for free (Supabase + Render + Vercel), follow [docs/HOSTING.md](docs/HOSTING.md). General production notes are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Known limitations
 

@@ -8,15 +8,16 @@ import type { AppConfig } from './config/config.ts';
 import type { Clock } from './common/clock.ts';
 
 /** Shared by main.ts and the integration tests so both run the exact same app. */
-export async function createApp(config: AppConfig, clock?: Clock) {
+export async function createApp(config: AppConfig, clock?: Clock, opts: { shutdownHooks?: boolean } = {}) {
   const app = await NestFactory.create<NestExpressApplication>(AppModule.forRoot(config, clock), {
     logger: config.NODE_ENV === 'test' ? ['error'] : ['log', 'warn', 'error'],
   });
-  app.set('trust proxy', 1);
+  app.set('trust proxy', config.TRUST_PROXY_HOPS);
   app.use(helmet());
   app.use(cookieParser());
   app.enableCors({ origin: config.CORS_ORIGINS.split(',').map((s) => s.trim()), credentials: true });
   app.setGlobalPrefix('api/v1');
-  app.enableShutdownHooks();
+  // main.ts turns this off when it coordinates shutdown itself (API + in-process worker).
+  if (opts.shutdownHooks !== false) app.enableShutdownHooks();
   return app;
 }

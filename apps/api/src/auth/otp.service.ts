@@ -14,7 +14,6 @@ const RESEND_COOLDOWN_MS = 30_000;
 const LIMITS = {
   perPhone10Min: 3,
   perPhoneDay: 10,
-  perIpHour: 20,
 };
 
 @Injectable()
@@ -43,7 +42,7 @@ export class OtpService {
     if (last && now.getTime() - last.createdAt.getTime() < RESEND_COOLDOWN_MS) {
       throw Errors.tooMany('Please wait 30 seconds before requesting another code.');
     }
-    if (phone10 >= LIMITS.perPhone10Min || phoneDay >= LIMITS.perPhoneDay || ipHour >= LIMITS.perIpHour) {
+    if (phone10 >= LIMITS.perPhone10Min || phoneDay >= LIMITS.perPhoneDay || ipHour >= this.config.OTP_IP_LIMIT_PER_HOUR) {
       throw Errors.tooMany();
     }
 

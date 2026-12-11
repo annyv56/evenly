@@ -10,6 +10,19 @@ const schema = z
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().default(4000),
     DATABASE_URL: z.string().url(),
+    /** Max connections per process. Keep low on small hosted poolers (e.g. Supabase free). */
+    DATABASE_POOL_SIZE: z.coerce.number().int().min(1).max(50).default(10),
+    /**
+     * PEM certificate of the database's certificate authority (e.g. Supabase's downloadable root
+     * certificate). When set, the server certificate is verified against it.
+     */
+    DATABASE_CA_CERT: z.string().optional(),
+    /** Number of reverse proxies in front of the API (e.g. 2 for Vercel rewrite -> Render). Used for client IPs. */
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
+    /** OTP requests allowed per client IP per hour (per-number limits apply regardless). */
+    OTP_IP_LIMIT_PER_HOUR: z.coerce.number().int().min(1).default(20),
+    /** Run the reminder/notification loop inside the API process (for hosts without background workers). */
+    RUN_WORKER_IN_API: bool,
     /** Used to HMAC OTP codes and invitation tokens. Must be long and random in production. */
     APP_SECRET: z.string().min(32),
     FRONTEND_BASE_URL: z.string().url().default('http://localhost:3000'),

@@ -25,6 +25,16 @@ Only the web app needs to be public. Set `API_INTERNAL_URL` on the web app to th
 2. **Secrets.** Generate `APP_SECRET` with at least 32 random bytes. Rotating it only invalidates OTP codes that are still pending; sessions and invitation links keep working. Keep it, `DATABASE_URL` and `AI_API_KEY` in your platform's secret manager, never in the repo or images.
 3. **AI (optional).** Set `AI_PROVIDER=gemini` (default model `gemini-3.5-flash`, with `gemini-3.5-flash-lite` as fallback when busy) or `AI_PROVIDER=anthropic` (default `claude-opus-5-5`), plus `AI_API_KEY`. `AI_DAILY_LIMIT_PER_USER` defaults to 30. Leave `AI_BASE_URL` unset. When AI is off, the scan button is hidden and everything else works.
 
+## Hosting-specific settings
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_CA_CERT` | PEM certificate of the database's CA (for example Supabase's). The server certificate is verified against it. Without it, `sslmode=require` uses Node's default trust store, which does not include Supabase's CA. |
+| `DATABASE_POOL_SIZE` | Connections per process (default 10). Keep it low on small hosted poolers. |
+| `TRUST_PROXY_HOPS` | Reverse proxies in front of the API (default 1; use 2 for Vercel rewrite → Render), so rate limits see the visitor's IP. |
+| `OTP_IP_LIMIT_PER_HOUR` | OTP requests per IP per hour (default 20). Per-number limits always apply. |
+| `RUN_WORKER_IN_API` | Runs the reminder and notification loop inside the API process, for hosts without background workers. |
+
 ## Environment
 
 API (`apps/api/.env.example` lists all of them):
