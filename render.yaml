@@ -22,9 +22,12 @@ services:
       # Supabase > Connect > Session pooler, with ?sslmode=require at the end.
       - key: DATABASE_URL
         sync: false
-      # Supabase > Database settings > SSL configuration > Download certificate; paste the file's contents.
+      # Optional: Supabase's CA certificate (file contents). When set, the database server is verified.
       - key: DATABASE_CA_CERT
         sync: false
+      # Used only while DATABASE_CA_CERT is empty: still encrypted, but the server is not verified.
+      - key: DATABASE_SSL_NO_VERIFY
+        value: "true"
       - key: DATABASE_POOL_SIZE
         value: "5"
       # The web app's address, e.g. https://evenly-xyz.vercel.app (used in invitation links).

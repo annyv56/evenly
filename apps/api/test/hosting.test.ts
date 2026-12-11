@@ -22,6 +22,18 @@ describe('database connection settings', () => {
   });
 });
 
+describe('database connection without a CA certificate', () => {
+  it('stays encrypted but skips verification when DATABASE_SSL_NO_VERIFY is set', () => {
+    const cfg = poolConfig({ DATABASE_URL: 'postgresql://u:p@h:5432/db?sslmode=require', DATABASE_POOL_SIZE: 5, DATABASE_SSL_NO_VERIFY: true });
+    expect(cfg).toEqual({ connectionString: 'postgresql://u:p@h:5432/db', max: 5, ssl: { rejectUnauthorized: false } });
+  });
+
+  it('prefers a CA certificate over the no-verify fallback, and treats a blank one as missing', () => {
+    expect(poolConfig({ DATABASE_URL: 'postgresql://u:p@h/db', DATABASE_POOL_SIZE: 1, DATABASE_CA_CERT: PEM, DATABASE_SSL_NO_VERIFY: true }).ssl).toEqual({ ca: PEM, rejectUnauthorized: true });
+    expect(poolConfig({ DATABASE_URL: 'postgresql://u:p@h/db', DATABASE_POOL_SIZE: 1, DATABASE_CA_CERT: '  ', DATABASE_SSL_NO_VERIFY: true }).ssl).toEqual({ rejectUnauthorized: false });
+  });
+});
+
 describe('hosting configuration', () => {
   it('loads the Render demo settings in production', () => {
     const c = loadConfig({

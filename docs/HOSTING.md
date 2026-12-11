@@ -16,7 +16,7 @@ Total time: about 30 minutes. You need four things ready:
 1. **Supabase connection string.** In your project, open **Connect** and copy the **Session pooler** string.
    - Replace `[YOUR-PASSWORD]` in it with your database password.
    - Add `?sslmode=require` at the end. If the string already contains a `?`, add `&sslmode=require` instead.
-2. **Supabase certificate.** Go to **Project Settings → Database → SSL Configuration → Download certificate**, and open the downloaded file in a text editor. You'll paste its whole contents, including the `-----BEGIN CERTIFICATE-----` and `-----END CERTIFICATE-----` lines.
+2. **Supabase certificate (optional).** If your dashboard has a **Download certificate** button (usually under the database SSL settings), download it and open the file in a text editor. You'll paste its whole contents, including the `-----BEGIN CERTIFICATE-----` and `-----END CERTIFICATE-----` lines. If you can't find it, skip it: the connection is still encrypted, just without checking Supabase's identity.
 3. **A new Gemini API key** from Google AI Studio. Delete the old key that was shared in chat.
 4. Your GitHub repository, `annyv56/evenly`, which already has the code.
 
@@ -31,7 +31,7 @@ Never paste these values into chats, issues or code. They go only into the Rende
    | Name | Value |
    |---|---|
    | `DATABASE_URL` | the Supabase connection string from step 1 above |
-   | `DATABASE_CA_CERT` | the full contents of the certificate file |
+   | `DATABASE_CA_CERT` | the certificate file's full contents, or leave it empty if you don't have it |
    | `AI_API_KEY` | your new Gemini key |
    | `FRONTEND_BASE_URL` | `https://placeholder.vercel.app` for now. You'll fix this in step 3. |
    | `CORS_ORIGINS` | the same placeholder |

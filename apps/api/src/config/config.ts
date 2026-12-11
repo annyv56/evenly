@@ -17,6 +17,11 @@ const schema = z
      * certificate). When set, the server certificate is verified against it.
      */
     DATABASE_CA_CERT: z.string().optional(),
+    /**
+     * Fallback when no CA certificate is available: keep the connection encrypted but skip
+     * certificate verification. Ignored when DATABASE_CA_CERT is set.
+     */
+    DATABASE_SSL_NO_VERIFY: bool,
     /** Number of reverse proxies in front of the API (e.g. 2 for Vercel rewrite -> Render). Used for client IPs. */
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
     /** OTP requests allowed per client IP per hour (per-number limits apply regardless). */

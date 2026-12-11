@@ -30,6 +30,7 @@ Only the web app needs to be public. Set `API_INTERNAL_URL` on the web app to th
 | Variable | Purpose |
 |---|---|
 | `DATABASE_CA_CERT` | PEM certificate of the database's CA (for example Supabase's). The server certificate is verified against it. Without it, `sslmode=require` uses Node's default trust store, which does not include Supabase's CA. |
+| `DATABASE_SSL_NO_VERIFY` | Used only when `DATABASE_CA_CERT` is empty: the connection stays encrypted but the server certificate is not checked. Set by `render.yaml` for the demo; supply the CA certificate to verify. |
 | `DATABASE_POOL_SIZE` | Connections per process (default 10). Keep it low on small hosted poolers. |
 | `TRUST_PROXY_HOPS` | Reverse proxies in front of the API (default 1; use 2 for Vercel rewrite → Render), so rate limits see the visitor's IP. |
 | `OTP_IP_LIMIT_PER_HOUR` | OTP requests per IP per hour (default 20). Per-number limits always apply. |
