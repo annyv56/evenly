@@ -1,4 +1,5 @@
 'use client';
+import { MoneyError, parseAmount, toDecimalString, type Paise } from '@evenly/core';
 import { CircleCheck, Copy, ExternalLink, Info, Lock, PartyPopper } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
@@ -19,12 +20,31 @@ function PaySheet({ groupId, g, onClose, onReported }: { groupId: string; g: Owe
   const [error, setError] = useState<string | null>(null);
   const name = firstName(g.counterparty.name);
   const pending = g.items.filter((i) => i.status === 'PENDING');
+  const full = g.pendingTotal.paise;
+  // Part payments: null means "pay everything pending".
+  const [custom, setCustom] = useState<string | null>(null);
+  let amount: Paise = full;
+  let amountError: string | null = null;
+  if (custom !== null) {
+    try {
+      amount = parseAmount(custom);
+      if (amount === 0) amountError = 'Enter an amount greater than zero.';
+      else if (amount > full) amountError = `You only owe ${inr(g.pendingTotal)}. Enter that or less.`;
+    } catch (e) {
+      amountError = custom.trim() === '' ? 'Enter the amount you paid.' : e instanceof MoneyError ? e.message : 'Enter a valid amount.';
+    }
+  }
+  const valid = amountError === null;
+  const isPart = valid && amount < full;
+  const shown = valid ? amount : 0;
+  // The UPI link carries the amount; keep it in step with what they're paying.
+  const upiLink = g.upiLink && valid ? g.upiLink.replace(/([?&]am=)[^&]*/, `$1${toDecimalString(amount)}`) : null;
 
   const report = async () => {
     setBusy(true);
     setError(null);
     try {
-      await api.post(`/groups/${groupId}/payment-reports`, { creditorMemberId: g.counterparty.memberId });
+      await api.post(`/groups/${groupId}/payment-reports`, { creditorMemberId: g.counterparty.memberId, ...(isPart ? { amount: toDecimalString(amount) } : {}) });
       toast(`${name} will be asked to confirm`);
       onReported();
     } catch (e) {
@@ -40,7 +60,7 @@ function PaySheet({ groupId, g, onClose, onReported }: { groupId: string; g: Owe
       title={step === 'pay' ? `Pay ${name}` : 'Did the payment go through?'}
       footer={
         step === 'pay' ? (
-          <Button block size="lg" onClick={() => setStep('confirm')}>I have paid {inr(g.pendingTotal)}</Button>
+          <Button block size="lg" onClick={() => setStep('confirm')} disabled={!valid}>I have paid {valid ? inr(shown) : ''}</Button>
         ) : (
           <div className="grid grid-cols-2 gap-2">
             <Button variant="outline" size="lg" onClick={() => setStep('pay')} disabled={busy}>Not yet</Button>
@@ -52,10 +72,39 @@ function PaySheet({ groupId, g, onClose, onReported }: { groupId: string; g: Owe
       <div className="flex flex-col items-center py-3 text-center">
         <Avatar id={g.counterparty.memberId} name={g.counterparty.name} size="lg" />
         <p className="mt-3 text-sm text-slate-500">You&apos;re paying {g.counterparty.name}</p>
-        <p className="mt-1 text-3xl font-bold tracking-tight tabular-nums">{inr(g.pendingTotal)}</p>
+        {step === 'pay' && custom !== null ? (
+          <div className="mt-2 w-full max-w-56">
+            <label htmlFor="pay-amount" className="sr-only">Amount you&apos;re paying</label>
+            <div className="flex items-center rounded-2xl border border-slate-300 px-3 focus-within:border-brand-500">
+              <span className="text-2xl font-bold text-slate-400">₹</span>
+              <input
+                id="pay-amount"
+                inputMode="decimal"
+                autoFocus
+                value={custom}
+                onChange={(e) => setCustom(e.target.value)}
+                aria-invalid={!valid}
+                aria-describedby="pay-amount-help"
+                className="h-12 w-full bg-transparent pl-1 text-2xl font-bold tabular-nums outline-none"
+              />
+            </div>
+            <p id="pay-amount-help" className={cn('mt-1.5 text-xs', valid ? 'text-slate-500' : 'text-owe-700')}>
+              {valid ? `of ${inr(g.pendingTotal)} you owe` : amountError}
+            </p>
+            <button type="button" onClick={() => setCustom(null)} className="mt-1 text-sm font-medium text-brand-700">Pay the full {inr(g.pendingTotal)}</button>
+          </div>
+        ) : (
+          <>
+            <p className="mt-1 text-3xl font-bold tracking-tight tabular-nums">{inr(shown)}</p>
+            {isPart && <p className="mt-1 text-xs text-slate-500">of {inr(g.pendingTotal)} you owe</p>}
+            {step === 'pay' && (
+              <button type="button" onClick={() => setCustom(toDecimalString(full))} className="mt-2 text-sm font-medium text-brand-700">Pay a different amount</button>
+            )}
+          </>
+        )}
       </div>
       <div className="rounded-2xl bg-slate-50 p-4">
-        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-500">For</p>
+        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-500">{isPart ? 'Goes towards your oldest expenses first' : 'For'}</p>
         <ul className="space-y-1.5">
           {pending.map((i) => (
             <li key={i.shareId} className="flex justify-between gap-3 text-sm">
@@ -69,7 +118,11 @@ function PaySheet({ groupId, g, onClose, onReported }: { groupId: string; g: Owe
         <div className="mt-4 space-y-3">
           {g.upiLink ? (
             <>
-              <a href={g.upiLink} className="flex h-12 items-center justify-center gap-2 rounded-full border border-brand-500 bg-brand-50 font-semibold text-brand-800">
+              <a
+                href={upiLink ?? undefined}
+                aria-disabled={!upiLink}
+                onClick={(e) => { if (!upiLink) e.preventDefault(); }} className={cn('flex h-12 items-center justify-center gap-2 rounded-full border border-brand-500 bg-brand-50 font-semibold text-brand-800', !upiLink && 'pointer-events-none opacity-50')}
+              >
                 <ExternalLink className="size-4" /> Open UPI app
               </a>
               <button
@@ -92,7 +145,8 @@ function PaySheet({ groupId, g, onClose, onReported }: { groupId: string; g: Owe
         </div>
       ) : (
         <p className="mt-4 text-sm text-slate-600">
-          We&apos;ll ask {name} to confirm they received {inr(g.pendingTotal)}. It stays in your balance as <strong>awaiting confirmation</strong> until they do, and reminders pause meanwhile.
+          We&apos;ll ask {name} to confirm they received {inr(shown)}. It stays in your balance as <strong>awaiting confirmation</strong> until they do, and reminders pause meanwhile.
+          {isPart && <> The remaining {inr(full - amount)} stays owed, and you can pay it later.</>}
         </p>
       )}
       <div className="mt-3"><FormError message={error} /></div>

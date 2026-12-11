@@ -62,19 +62,36 @@ test('create group → invite → guest verifies → expense → report payment 
   await aman.waitForURL(/\/balance/);
   await expect(aman.getByText('₹750.25').first()).toBeVisible();
 
-  // Paying opens UPI with the exact amount; reporting does NOT settle anything.
+  // Paying opens UPI with the exact amount. Aman first pays part of it.
   await aman.getByRole('button', { name: /^Pay / }).click();
   await expect(aman.locator('a[href^="upi://pay"]')).toHaveAttribute('href', /pa=rahul%40okaxis.*am=750\.25.*cu=INR/);
-  await aman.getByRole('button', { name: /I have paid/ }).click();
+  await aman.getByRole('button', { name: 'Pay a different amount' }).click();
+  await aman.getByLabel("Amount you're paying").fill('800');
+  await expect(aman.getByText('You only owe ₹750.25')).toBeVisible();
+  await expect(aman.getByRole('button', { name: /I have paid/ })).toBeDisabled();
+  await aman.getByLabel("Amount you're paying").fill('250.25');
+  await expect(aman.locator('a[href^="upi://pay"]')).toHaveAttribute('href', /am=250\.25/);
+  await aman.getByRole('button', { name: 'I have paid ₹250.25' }).click();
+  await expect(aman.getByText(/remaining ₹500 stays owed/)).toBeVisible();
   await aman.getByRole('button', { name: 'Yes, I paid' }).click();
   await expect(aman.getByText('Waiting for Rahul to confirm your payment')).toBeVisible();
   const owed = await aman.request.get(`/api/v1/groups/${groupId}/my-balance`);
   expect(owed.ok()).toBe(true);
   expect((await owed.json()).totals.youOwe.amount).toBe('750.25'); // still owed while awaiting confirmation
 
-  // Only Rahul (the creditor) can confirm; then Aman is settled.
+  // Only Rahul (the creditor) can confirm; the rest stays owed.
   await rahul.goto('/confirmations');
-  await expect(rahul.getByText(/says they paid you ₹750\.25/)).toBeVisible();
+  await expect(rahul.getByText(/says they paid you ₹250\.25/)).toBeVisible();
+  await rahul.getByRole('button', { name: 'Confirm received' }).click();
+  await expect(rahul.getByText('Nothing to confirm')).toBeVisible();
+
+  await aman.goto(`/groups/${groupId}/balance`);
+  await aman.getByRole('button', { name: 'Pay Rahul ₹500' }).click();
+  await expect(aman.locator('a[href^="upi://pay"]')).toHaveAttribute('href', /am=500\.00/);
+  await aman.getByRole('button', { name: /I have paid/ }).click();
+  await aman.getByRole('button', { name: 'Yes, I paid' }).click();
+  await rahul.goto('/confirmations');
+  await expect(rahul.getByText(/says they paid you ₹500/)).toBeVisible();
   await rahul.getByRole('button', { name: 'Confirm received' }).click();
   await expect(rahul.getByText('Nothing to confirm')).toBeVisible();
 

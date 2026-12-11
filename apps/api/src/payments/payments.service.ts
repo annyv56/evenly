@@ -42,8 +42,11 @@ export class PaymentsService {
     return share;
   }
 
-  /** Debtor: "I have paid" for one share. V1 reports the full outstanding amount. */
-  private async reportInTx(tx: Tx, shareId: string, user: User) {
+  /**
+   * Debtor: "I have paid" for one share. `amountPaise` defaults to the full outstanding amount;
+   * a smaller amount is a part payment. Either way the balance only changes once the creditor confirms.
+   */
+  private async reportInTx(tx: Tx, shareId: string, user: User, amountPaise?: number) {
     const share = await this.loadShareForDebtor(tx, shareId, user.id);
     if (share.expense.status !== 'ACTIVE') throw Errors.conflict('EXPENSE_CANCELLED', 'This expense has been cancelled, so there is nothing to pay.');
     if (share.memberId === share.creditorMemberId) throw Errors.badRequest('NOTHING_OWED', 'There is nothing to pay for this share.');
@@ -51,9 +54,12 @@ export class PaymentsService {
     if (outstanding === 0) throw Errors.conflict('ALREADY_SETTLED', 'This amount has already been settled.');
     const open = await tx.paymentReport.findFirst({ where: { expenseShareId: shareId, status: 'REPORTED' } });
     if (open) throw Errors.conflict('ALREADY_REPORTED', `You've already told ${share.creditor.displayName} about this payment. It's waiting for them to confirm.`);
+    const amount = amountPaise ?? outstanding;
+    if (amount <= 0) throw Errors.badRequest('INVALID_AMOUNT', 'Enter an amount greater than zero.');
+    if (amount > outstanding) throw Errors.badRequest('AMOUNT_TOO_HIGH', `You only owe ${formatINR(outstanding)} for this. Enter that or less.`);
 
     const report = await tx.paymentReport.create({
-      data: { expenseShareId: shareId, reportedByMemberId: share.memberId, amount: dec(outstanding), reportedAt: this.clock.now() },
+      data: { expenseShareId: shareId, reportedByMemberId: share.memberId, amount: dec(amount), reportedAt: this.clock.now() },
     });
     await this.audit.log(tx, {
       actorUserId: user.id,
@@ -61,9 +67,9 @@ export class PaymentsService {
       entityType: 'payment_report',
       entityId: report.id,
       groupId: share.expense.groupId,
-      data: { shareId, amount: dec(outstanding), creditorMemberId: share.creditorMemberId },
+      data: { shareId, amount: dec(amount), outstanding: dec(outstanding), creditorMemberId: share.creditorMemberId },
     });
-    return { report, share, outstanding };
+    return { report, share, amount };
   }
 
   private async notifyCreditorOfReports(tx: Tx, reports: { reportId: string; amount: number }[], share: { creditor: { userId: string | null; status: string }; member: { displayName: string }; expense: { groupId: string; title: string } }, count: number) {
@@ -81,20 +87,24 @@ export class PaymentsService {
     });
   }
 
-  async report(shareId: string, user: User) {
+  async report(shareId: string, user: User, amountPaise?: number) {
     try {
       return await this.prisma.tx(async (tx) => {
-        const { report, share, outstanding } = await this.reportInTx(tx, shareId, user);
-        await this.notifyCreditorOfReports(tx, [{ reportId: report.id, amount: outstanding }], share, 1);
-        return { reportId: report.id, status: report.status, amount: money(outstanding) };
+        const { report, share, amount } = await this.reportInTx(tx, shareId, user, amountPaise);
+        await this.notifyCreditorOfReports(tx, [{ reportId: report.id, amount }], share, 1);
+        return { reportId: report.id, status: report.status, amount: money(amount) };
       });
     } catch (e) {
       throw this.mapUnique(e);
     }
   }
 
-  /** Debtor: "I have paid <creditor>" for everything currently pending with them in this group. */
-  async reportToCreditor(groupId: string, user: User, creditorMemberId: string) {
+  /**
+   * Debtor: "I have paid <creditor>" for what is pending with them in this group.
+   * Without an amount it covers everything pending. With an amount (a part payment) it is applied
+   * to the oldest expenses first, one report per share, so each debtor -> creditor share keeps its own record.
+   */
+  async reportToCreditor(groupId: string, user: User, creditorMemberId: string, amountPaise?: number) {
     const me = await this.membership.requireActive(groupId, user.id);
     try {
       return await this.prisma.tx(async (tx) => {
@@ -106,16 +116,32 @@ export class PaymentsService {
             expense: { groupId, status: 'ACTIVE' },
             paymentReports: { none: { status: 'REPORTED' } },
           },
-          orderBy: { id: 'asc' }, // consistent lock order prevents deadlocks
+          orderBy: [{ expense: { expenseDate: 'asc' } }, { createdAt: 'asc' }, { id: 'asc' }], // oldest debts are paid first
           select: { id: true },
         });
         if (shares.length === 0) throw Errors.conflict('NOTHING_TO_REPORT', 'There is nothing pending to report for this person.');
+        // Lock every candidate share in id order up front: a consistent lock order prevents deadlocks.
+        const ids = shares.map((s) => s.id);
+        await tx.$queryRaw`SELECT id FROM expense_shares WHERE id = ANY(${ids}::uuid[]) ORDER BY id FOR UPDATE`;
+        const locked = await tx.expenseShare.findMany({ where: { id: { in: ids } }, select: { id: true, outstandingAmount: true } });
+        const outstandingById = new Map(locked.map((s) => [s.id, paise(s.outstandingAmount)]));
+        const pendingTotal = sum([...outstandingById.values()]);
+        let remaining = amountPaise ?? pendingTotal;
+        if (remaining <= 0) throw Errors.badRequest('INVALID_AMOUNT', 'Enter an amount greater than zero.');
+        if (remaining > pendingTotal) throw Errors.badRequest('AMOUNT_TOO_HIGH', `You only owe ${formatINR(pendingTotal)} here. Enter that or less.`);
+
         const results = [];
-        for (const s of shares) results.push(await this.reportInTx(tx, s.id, user));
-        await this.notifyCreditorOfReports(tx, results.map((r) => ({ reportId: r.report.id, amount: r.outstanding })), results[0]!.share, results.length);
+        for (const s of shares) {
+          if (remaining === 0) break;
+          const part = Math.min(remaining, outstandingById.get(s.id) ?? 0);
+          if (part === 0) continue;
+          results.push(await this.reportInTx(tx, s.id, user, part));
+          remaining -= part;
+        }
+        await this.notifyCreditorOfReports(tx, results.map((r) => ({ reportId: r.report.id, amount: r.amount })), results[0]!.share, results.length);
         return {
-          reports: results.map((r) => ({ reportId: r.report.id, shareId: r.share.id, amount: money(r.outstanding) })),
-          total: money(sum(results.map((r) => r.outstanding))),
+          reports: results.map((r) => ({ reportId: r.report.id, shareId: r.share.id, amount: money(r.amount) })),
+          total: money(sum(results.map((r) => r.amount))),
         };
       });
     } catch (e) {
@@ -164,23 +190,31 @@ export class PaymentsService {
       await tx.settlement.create({
         data: { expenseShareId: share.id, paymentReportId: reportId, creditorMemberId: share.creditorMemberId, debtorMemberId: share.memberId, amount: dec(amount), confirmedAt: now },
       });
-      await tx.expenseShare.update({ where: { id: share.id }, data: { outstandingAmount: { decrement: dec(amount) } } });
-      // Confirmation stops reminders for this share for good.
-      await tx.reminderEvent.updateMany({ where: { expenseShareId: share.id, status: 'PENDING' }, data: { status: 'SKIPPED', skipReason: 'payment_confirmed' } });
+      const left = outstanding - amount;
+      if (left === 0) {
+        await tx.expenseShare.update({ where: { id: share.id }, data: { outstandingAmount: dec(0) } });
+        // Fully paid: reminders for this share stop for good.
+        await tx.reminderEvent.updateMany({ where: { expenseShareId: share.id, status: 'PENDING' }, data: { status: 'SKIPPED', skipReason: 'payment_confirmed' } });
+      } else {
+        // Part payment: the rest stays owed, and reminders resume only at the next future checkpoint.
+        await tx.expenseShare.update({ where: { id: share.id }, data: { outstandingAmount: dec(left), remindersNotBefore: now } });
+      }
       await this.audit.log(tx, {
         actorUserId: user.id,
         action: 'PAYMENT_CONFIRMED',
         entityType: 'payment_report',
         entityId: reportId,
         groupId: share.expense.groupId,
-        data: { shareId: share.id, amount: dec(amount), debtorMemberId: share.memberId },
+        data: { shareId: share.id, amount: dec(amount), remaining: dec(left), debtorMemberId: share.memberId },
       });
       if (share.member.userId) {
         await this.notifications.notify(tx, {
           userId: share.member.userId,
           type: 'PAYMENT_CONFIRMED',
           title: `${share.creditor.displayName} confirmed your payment`,
-          message: `${formatINR(amount)} for “${share.expense.title}” is settled. Thank you!`,
+          message: left === 0
+            ? `${formatINR(amount)} for “${share.expense.title}” is settled. Thank you!`
+            : `${formatINR(amount)} for “${share.expense.title}” is recorded. ${formatINR(left)} is still left to pay.`,
           referenceId: reportId,
           link: `/expenses/${share.expenseId}`,
           dedupeKey: `payment-confirmed:${reportId}`,

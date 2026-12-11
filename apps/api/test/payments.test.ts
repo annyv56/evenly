@@ -127,3 +127,54 @@ describe('settlement', () => {
     expect(tx.body.items).toMatchObject([{ direction: 'PAID', counterparty: 'Rahul Sharma', status: 'CONFIRMED' }]);
   });
 });
+
+describe('part payments', () => {
+  it('a part payment is confirmed by the creditor, and the rest stays owed', async () => {
+    const id = await nehaShareId();
+    const rep = await s.neha.post(`/api/v1/expense-shares/${id}/payment-report`).send({ amount: '150.50' }).expect(201);
+    expect(rep.body.amount.amount).toBe('150.50');
+    expect(await outstanding()).toBe('400.00'); // reporting alone changes nothing
+
+    await s.rahul.post(`/api/v1/payment-reports/${rep.body.reportId}/confirm`).expect(200);
+    expect(await outstanding()).toBe('249.50');
+    const bal = await s.neha.get(`/api/v1/groups/${s.groupId}/my-balance`).expect(200);
+    expect(bal.body.iOwe[0].items[0]).toMatchObject({ status: 'PENDING', outstanding: { amount: '249.50' } });
+    expect(bal.body.iOwe[0].upiLink).toContain('am=249.50');
+    const notes = await s.neha.get('/api/v1/notifications').expect(200);
+    expect(notes.body.items.find((n: { type: string }) => n.type === 'PAYMENT_CONFIRMED').message).toContain('₹249.50 is still left');
+
+    // The rest can be paid later; the share then settles.
+    const rest = await s.neha.post(`/api/v1/expense-shares/${id}/payment-report`).expect(201);
+    expect(rest.body.amount.amount).toBe('249.50');
+    await s.rahul.post(`/api/v1/payment-reports/${rest.body.reportId}/confirm`).expect(200);
+    expect(await outstanding()).toBe('0.00');
+    expect(await ctx.prisma.settlement.count()).toBe(2);
+  });
+
+  it('rejects amounts that are zero, too precise, or more than owed', async () => {
+    const id = await nehaShareId();
+    expect((await s.neha.post(`/api/v1/expense-shares/${id}/payment-report`).send({ amount: '0' }).expect(400)).body.code).toBe('INVALID_AMOUNT');
+    expect((await s.neha.post(`/api/v1/expense-shares/${id}/payment-report`).send({ amount: '10.123' }).expect(400)).body.code).toBe('VALIDATION_FAILED');
+    expect((await s.neha.post(`/api/v1/expense-shares/${id}/payment-report`).send({ amount: '400.01' }).expect(400)).body.code).toBe('AMOUNT_TOO_HIGH');
+    expect((await s.neha.post(`/api/v1/groups/${s.groupId}/payment-reports`).send({ creditorMemberId: s.ids.rahul, amount: '-5' }).expect(400)).body.code).toBe('VALIDATION_FAILED');
+    expect(await ctx.prisma.paymentReport.count()).toBe(0);
+  });
+
+  it('a part payment to one person covers the oldest expenses first', async () => {
+    // Dinner (1 Dec): Neha owes 400. Cab (5 Dec): Neha owes 100.
+    await s.rahul.post(`/api/v1/groups/${s.groupId}/expenses`).send({ ...equalExpense(s, '300', 'rahul', ['rahul', 'neha', 'aman'], 'Cab'), expenseDate: '2026-12-05' }).expect(201);
+    const over = await s.neha.post(`/api/v1/groups/${s.groupId}/payment-reports`).send({ creditorMemberId: s.ids.rahul, amount: '500.01' }).expect(400);
+    expect(over.body.code).toBe('AMOUNT_TOO_HIGH');
+
+    const r = await s.neha.post(`/api/v1/groups/${s.groupId}/payment-reports`).send({ creditorMemberId: s.ids.rahul, amount: '450' }).expect(201);
+    expect(r.body.total.amount).toBe('450.00');
+    const byShare = Object.fromEntries(r.body.reports.map((x: { shareId: string; amount: { amount: string } }) => [x.shareId, x.amount.amount]));
+    const cab = await ctx.prisma.expenseShare.findFirstOrThrow({ where: { memberId: s.ids.neha, expense: { title: 'Cab' } } });
+    expect(byShare).toEqual({ [await nehaShareId()]: '400.00', [cab.id]: '50.00' });
+
+    for (const x of r.body.reports) await s.rahul.post(`/api/v1/payment-reports/${x.reportId}/confirm`).expect(200);
+    const bal = await s.neha.get(`/api/v1/groups/${s.groupId}/my-balance`).expect(200);
+    expect(bal.body.totals.youOwe.amount).toBe('50.00');
+    expect(bal.body.iOwe[0].items).toMatchObject([{ title: 'Cab', status: 'PENDING', outstanding: { amount: '50.00' } }]);
+  });
+});
