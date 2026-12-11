@@ -30,7 +30,8 @@ const schema = z
     RUN_WORKER_IN_API: bool,
     /** Used to HMAC OTP codes and invitation tokens. Must be long and random in production. */
     APP_SECRET: z.string().min(32),
-    FRONTEND_BASE_URL: z.string().url().default('http://localhost:3000'),
+    // Trailing slashes would make invite links like https://site//invite/... (a 404).
+    FRONTEND_BASE_URL: z.string().trim().url().default('http://localhost:3000').transform((s) => s.replace(/\/+$/, '')),
     CORS_ORIGINS: z.string().default('http://localhost:3000'),
     SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
     INVITATION_TTL_DAYS: z.coerce.number().int().min(1).max(60).default(14),

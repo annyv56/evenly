@@ -44,3 +44,10 @@ describe('hosting configuration', () => {
     expect(c).toMatchObject({ RUN_WORKER_IN_API: true, TRUST_PROXY_HOPS: 2, OTP_IP_LIMIT_PER_HOUR: 100, DATABASE_POOL_SIZE: 5, AI_MODEL: 'gemini-3.5-flash' });
   });
 });
+
+describe('site address settings', () => {
+  it('drops a trailing slash from FRONTEND_BASE_URL so invite links stay valid', () => {
+    const cfg = loadConfig({ NODE_ENV: 'test', DATABASE_URL: 'postgresql://u:p@h/db', APP_SECRET: 'x'.repeat(40), FRONTEND_BASE_URL: 'https://evenly-x.vercel.app/ ' } as NodeJS.ProcessEnv);
+    expect(cfg.FRONTEND_BASE_URL).toBe('https://evenly-x.vercel.app');
+  });
+});

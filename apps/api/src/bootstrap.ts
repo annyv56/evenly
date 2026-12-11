@@ -15,7 +15,7 @@ export async function createApp(config: AppConfig, clock?: Clock, opts: { shutdo
   app.set('trust proxy', config.TRUST_PROXY_HOPS);
   app.use(helmet());
   app.use(cookieParser());
-  app.enableCors({ origin: config.CORS_ORIGINS.split(',').map((s) => s.trim()), credentials: true });
+  app.enableCors({ origin: config.CORS_ORIGINS.split(',').map((s) => s.trim().replace(/\/+$/, '')), credentials: true });
   app.setGlobalPrefix('api/v1');
   // main.ts turns this off when it coordinates shutdown itself (API + in-process worker).
   if (opts.shutdownHooks !== false) app.enableShutdownHooks();
