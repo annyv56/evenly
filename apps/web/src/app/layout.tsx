@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   title: 'Evenly · Split fairly. Settle easily. Stay friends.',
   description: 'Share outing expenses with friends and settle up without awkward follow-ups.',
   manifest: '/manifest.webmanifest',
+  icons: { icon: '/icon.svg', apple: '/icons/apple-touch-icon.png' },
+  appleWebApp: { capable: true, title: 'Evenly', statusBarStyle: 'default' },
   referrer: 'no-referrer',
 };
 

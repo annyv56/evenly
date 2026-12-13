@@ -47,7 +47,9 @@ export class NotificationsService {
       RETURNING id`;
     const id = rows[0]?.id ?? null;
     // In-app-only mode: nothing is queued for SMS, so nothing can be wrongly marked as delivered.
-    const channels = this.config.NOTIFICATION_PROVIDER === 'inapp' ? [] : (n.channels ?? []);
+    const channels: DeliveryChannel[] = this.config.NOTIFICATION_PROVIDER === 'inapp' ? [] : (n.channels ?? []).filter((c) => c !== 'PUSH');
+    // Phone notification for every in-app one, but only for people who turned them on.
+    if (id && this.config.PUSH_ENABLED && (await tx.pushSubscription.count({ where: { userId: n.userId } })) > 0) channels.push('PUSH');
     if (id && channels.length) {
       await tx.notificationDelivery.createMany({
         data: channels.map((channel) => ({ notificationId: id, channel, nextAttemptAt: this.clock.now(), createdAt: this.clock.now() })),

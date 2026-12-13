@@ -1,7 +1,8 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Clock } from '../common/clock.ts';
 import { PrismaService } from '../prisma/prisma.service.ts';
-import { NOTIFICATION_SENDER, type NotificationSender } from './sender.ts';
+import { PushService } from '../push/push.service.ts';
+import { NOTIFICATION_SENDER, TemporaryDeliveryError, type NotificationSender } from './sender.ts';
 
 export const MAX_DELIVERY_ATTEMPTS = 5;
 const LOCK_MS = 120_000;
@@ -14,6 +15,8 @@ interface Claimed {
   message: string;
   mobile_number: string;
   notification_id: string;
+  user_id: string;
+  link: string | null;
 }
 
 /**
@@ -28,7 +31,15 @@ export class DeliveryService {
     private readonly prisma: PrismaService,
     private readonly clock: Clock,
     @Inject(NOTIFICATION_SENDER) private readonly sender: NotificationSender,
+    private readonly push: PushService,
   ) {}
+
+  private async deliver(d: Claimed) {
+    if (d.channel !== 'PUSH') return this.sender.send({ channel: d.channel, to: d.mobile_number, title: d.title, message: d.message });
+    const r = await this.push.sendToUser(d.user_id, { title: d.title, body: d.message, link: d.link, tag: d.notification_id });
+    // Retry only when no device got it and at least one failure looked temporary (retrying would otherwise duplicate).
+    if (r.delivered === 0 && r.temporaryFailures > 0) throw new TemporaryDeliveryError('Push service unavailable');
+  }
 
   static backoffMs(attempts: number) {
     return Math.min(2 ** attempts * 60_000, 3_600_000);
@@ -47,12 +58,12 @@ export class DeliveryService {
           LIMIT ${batch}
           FOR UPDATE SKIP LOCKED)
         AND n.id = d.notification_id AND u.id = n.user_id
-      RETURNING d.id, d.channel, d.attempts, n.title, n.message, u.mobile_number, d.notification_id`;
+      RETURNING d.id, d.channel, d.attempts, n.title, n.message, u.mobile_number, d.notification_id, n.user_id, n.link`;
 
     let sent = 0, failed = 0, retried = 0;
     for (const d of claimed) {
       try {
-        await this.sender.send({ channel: d.channel, to: d.mobile_number, title: d.title, message: d.message });
+        await this.deliver(d);
         await this.prisma.notificationDelivery.update({ where: { id: d.id }, data: { status: 'SENT', sentAt: this.clock.now(), lockedUntil: null, lastError: null } });
         sent++;
       } catch (e) {

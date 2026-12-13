@@ -1,5 +1,6 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { disablePush } from './push';
 import { api, ApiError } from './api';
 import type { User } from './types';
 
@@ -33,6 +34,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   const logout = useCallback(async () => {
+    // Stop this phone getting the next person's notifications (needs the session, so before logging out).
+    await disablePush().catch(() => undefined);
     await api.post('/auth/logout').catch(() => undefined);
     setUser(null);
   }, []);

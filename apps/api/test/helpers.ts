@@ -5,6 +5,7 @@ import { createApp } from '../src/bootstrap.ts';
 import { FixedClock } from '../src/common/clock.ts';
 import { loadConfig } from '../src/config/config.ts';
 import { PrismaService } from '../src/prisma/prisma.service.ts';
+import type { PushTransport } from '../src/push/push-transport.ts';
 import { TEST_DATABASE_URL } from './global-setup.ts';
 
 const baseEnv = {
@@ -25,9 +26,9 @@ export interface TestContext {
   http: () => ReturnType<typeof request>;
 }
 
-export async function setupApp(start = '2026-12-01T06:00:00Z', cfg = config): Promise<TestContext> {
+export async function setupApp(start = '2026-12-01T06:00:00Z', cfg = config, pushTransport?: PushTransport): Promise<TestContext> {
   const clock = new FixedClock(new Date(start));
-  const app = await createApp(cfg, clock);
+  const app = await createApp(cfg, clock, { pushTransport });
   await app.init();
   const prisma = app.get(PrismaService);
   return { app, prisma, clock, http: () => request(app.getHttpServer()) };
@@ -36,7 +37,7 @@ export async function setupApp(start = '2026-12-01T06:00:00Z', cfg = config): Pr
 export async function resetDb(prisma: PrismaService) {
   // audit_logs and settlements have no-delete triggers; TRUNCATE bypasses row triggers (test DB only).
   await prisma.$executeRawUnsafe(`TRUNCATE users, otp_challenges, sessions, groups, group_members, invitations, expenses, expense_payments,
-    expense_shares, payment_reports, settlements, reminder_events, notifications, notification_deliveries, audit_logs CASCADE`);
+    expense_shares, payment_reports, settlements, reminder_events, notifications, notification_deliveries, audit_logs, push_subscriptions CASCADE`);
 }
 
 let phoneSeq = 0;

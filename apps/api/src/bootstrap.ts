@@ -6,10 +6,11 @@ import helmet from 'helmet';
 import { AppModule } from './app.module.ts';
 import type { AppConfig } from './config/config.ts';
 import type { Clock } from './common/clock.ts';
+import type { PushTransport } from './push/push-transport.ts';
 
 /** Shared by main.ts and the integration tests so both run the exact same app. */
-export async function createApp(config: AppConfig, clock?: Clock, opts: { shutdownHooks?: boolean } = {}) {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule.forRoot(config, clock), {
+export async function createApp(config: AppConfig, clock?: Clock, opts: { shutdownHooks?: boolean; pushTransport?: PushTransport } = {}) {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule.forRoot(config, clock, opts.pushTransport), {
     logger: config.NODE_ENV === 'test' ? ['error'] : ['log', 'warn', 'error'],
   });
   app.set('trust proxy', config.TRUST_PROXY_HOPS);

@@ -85,10 +85,11 @@ model User {
   createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  sessions      Session[]
-  memberships   GroupMember[]
-  groupsCreated Group[]
-  notifications Notification[]
+  sessions          Session[]
+  memberships       GroupMember[]
+  groupsCreated     Group[]
+  notifications     Notification[]
+  pushSubscriptions PushSubscription[]
 
   @@map("users")
 }
@@ -154,12 +155,12 @@ model GroupMember {
   leftAt         DateTime?      @map("left_at") @db.Timestamptz(3)
   createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  group        Group           @relation(fields: [groupId], references: [id])
-  user         User?           @relation(fields: [userId], references: [id])
+  group        Group            @relation(fields: [groupId], references: [id])
+  user         User?            @relation(fields: [userId], references: [id])
   invitations  Invitation[]
   paymentsMade ExpensePayment[]
-  sharesOwed   ExpenseShare[]  @relation("ShareDebtor")
-  sharesOwedTo ExpenseShare[]  @relation("ShareCreditor")
+  sharesOwed   ExpenseShare[]   @relation("ShareDebtor")
+  sharesOwedTo ExpenseShare[]   @relation("ShareCreditor")
 
   @@unique([groupId, mobileNumber])
   @@unique([groupId, userId])
@@ -232,16 +233,16 @@ model ExpensePayment {
 /// One row per (expense, debtor, creditor). Self rows (debtor = creditor) record the part of
 /// a payer's own share they covered themselves; their outstanding amount is always 0.
 model ExpenseShare {
-  id                String   @id @default(uuid()) @db.Uuid
-  expenseId         String   @map("expense_id") @db.Uuid
-  memberId          String   @map("member_id") @db.Uuid
-  creditorMemberId  String   @map("creditor_member_id") @db.Uuid
-  shareAmount       Decimal  @map("share_amount") @db.Decimal(12, 2)
-  outstandingAmount Decimal  @map("outstanding_amount") @db.Decimal(12, 2)
+  id                 String   @id @default(uuid()) @db.Uuid
+  expenseId          String   @map("expense_id") @db.Uuid
+  memberId           String   @map("member_id") @db.Uuid
+  creditorMemberId   String   @map("creditor_member_id") @db.Uuid
+  shareAmount        Decimal  @map("share_amount") @db.Decimal(12, 2)
+  outstandingAmount  Decimal  @map("outstanding_amount") @db.Decimal(12, 2)
   /// Reminders only for checkpoints due after this instant (set on creation and when a report is rejected).
   remindersNotBefore DateTime @default(now()) @map("reminders_not_before") @db.Timestamptz(3)
-  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   expense        Expense         @relation(fields: [expenseId], references: [id], onDelete: Cascade)
   member         GroupMember     @relation("ShareDebtor", fields: [memberId], references: [id])
@@ -274,13 +275,13 @@ model PaymentReport {
 }
 
 model Settlement {
-  id                String   @id @default(uuid()) @db.Uuid
-  expenseShareId    String   @map("expense_share_id") @db.Uuid
-  paymentReportId   String   @unique @map("payment_report_id") @db.Uuid
-  creditorMemberId  String   @map("payer_member_id") @db.Uuid
-  debtorMemberId    String   @map("debtor_member_id") @db.Uuid
-  amount            Decimal  @db.Decimal(12, 2)
-  confirmedAt       DateTime @default(now()) @map("confirmed_at") @db.Timestamptz(3)
+  id               String   @id @default(uuid()) @db.Uuid
+  expenseShareId   String   @map("expense_share_id") @db.Uuid
+  paymentReportId  String   @unique @map("payment_report_id") @db.Uuid
+  creditorMemberId String   @map("payer_member_id") @db.Uuid
+  debtorMemberId   String   @map("debtor_member_id") @db.Uuid
+  amount           Decimal  @db.Decimal(12, 2)
+  confirmedAt      DateTime @default(now()) @map("confirmed_at") @db.Timestamptz(3)
 
   share  ExpenseShare  @relation(fields: [expenseShareId], references: [id])
   report PaymentReport @relation(fields: [paymentReportId], references: [id])
@@ -361,4 +362,22 @@ model AuditLog {
   @@index([entityType, entityId])
   @@index([groupId, createdAt])
   @@map("audit_logs")
+}
+
+/// A browser/device that agreed to receive phone notifications for this user (Web Push).
+/// The endpoint is unique: signing in as someone else on the same device moves it to them.
+model PushSubscription {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  endpoint   String    @unique @db.VarChar(1024)
+  p256dh     String    @db.VarChar(200)
+  auth       String    @db.VarChar(100)
+  userAgent  String?   @map("user_agent") @db.VarChar(256)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt DateTime? @map("last_used_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
 }

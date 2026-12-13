@@ -2,6 +2,7 @@
 import { LogOut, ShieldCheck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { ProfileForm } from '@/components/features/ProfileForm';
+import { PushSettings } from '@/components/features/PushSettings';
 import { Avatar, Badge, Button, Card, PageHeader, SectionHeader, useToast } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { formatMobile } from '@/lib/format';
@@ -24,6 +25,12 @@ export default function ProfilePage() {
           </Badge>
         </div>
       </Card>
+      <section>
+        <SectionHeader title="Phone notifications" />
+        <Card className="p-5">
+          <PushSettings />
+        </Card>
+      </section>
       <section>
         <SectionHeader title="Your details" />
         <Card className="p-5">

@@ -29,33 +29,39 @@ import { AnthropicReceiptExtractor, RECEIPT_EXTRACTOR } from './receipts/receipt
 import { GeminiReceiptExtractor } from './receipts/gemini-receipt-extractor.ts';
 import { ReceiptsController } from './receipts/receipts.controller.ts';
 import { ReceiptsService } from './receipts/receipts.service.ts';
+import { PushController } from './push/push.controller.ts';
+import { PushService } from './push/push.service.ts';
+import { PUSH_TRANSPORT, WebPushTransport, type PushTransport } from './push/push-transport.ts';
+import { resolveVapid } from './push/vapid.ts';
 
 /** Infrastructure shared by the HTTP app and the worker process. */
 @Global()
 @Module({})
 export class CoreModule {
-  static forRoot(config: AppConfig, clock: Clock = new Clock()): DynamicModule {
+  static forRoot(config: AppConfig, clock: Clock = new Clock(), pushTransport?: PushTransport): DynamicModule {
     return {
       module: CoreModule,
       providers: [
         { provide: APP_CONFIG, useValue: config },
         { provide: Clock, useValue: clock },
+        { provide: PUSH_TRANSPORT, useFactory: () => pushTransport ?? new WebPushTransport(resolveVapid(config)) },
         PrismaService,
         AuditService,
         NotificationsService,
+        PushService,
       ],
-      exports: [APP_CONFIG, Clock, PrismaService, AuditService, NotificationsService],
+      exports: [APP_CONFIG, Clock, PrismaService, AuditService, NotificationsService, PushService],
     };
   }
 }
 
 @Module({})
 export class AppModule {
-  static forRoot(config: AppConfig, clock?: Clock): DynamicModule {
+  static forRoot(config: AppConfig, clock?: Clock, pushTransport?: PushTransport): DynamicModule {
     return {
       module: AppModule,
       imports: [
-        CoreModule.forRoot(config, clock),
+        CoreModule.forRoot(config, clock, pushTransport),
         // In-memory per-instance limit as a first line; OTP limits are enforced in Postgres.
         ThrottlerModule.forRoot({ throttlers: [{ name: 'default', ttl: 60_000, limit: 120 }], skipIf: () => config.NODE_ENV === 'test' }),
       ],
@@ -69,6 +75,7 @@ export class AppModule {
         PaymentsController,
         NotificationsController,
         ReceiptsController,
+        PushController,
       ],
       providers: [
         {

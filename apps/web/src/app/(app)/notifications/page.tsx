@@ -2,6 +2,7 @@
 import { Bell, BellRing, CircleCheck, CircleX, Hourglass, Receipt, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect } from 'react';
+import { PushPrompt } from '@/components/features/PushSettings';
 import { Card, EmptyState, ErrorState, ListSkeleton, PageHeader } from '@/components/ui';
 import { api } from '@/lib/api';
 import { cn, dayLabel } from '@/lib/format';
@@ -30,6 +31,7 @@ export default function NotificationsPage() {
   return (
     <div>
       <PageHeader title="Notifications" subtitle="Only you can see these" />
+      <PushPrompt />
       {list.loading && !list.data ? <ListSkeleton rows={4} /> : list.error ? <Card><ErrorState error={list.error} onRetry={list.reload} /></Card> : list.data!.items.length === 0 ? (
         <Card><EmptyState icon={<Bell className="size-6" />} title="No notifications yet" description="New expenses, payments and gentle reminders will appear here." /></Card>
       ) : (

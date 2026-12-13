@@ -116,14 +116,14 @@ npm run e2e -w @evenly/web
 - **Part payments.** Someone can report paying less than they owe. Paying one person across several expenses covers the oldest expenses first, with one report per expense so each debtor-to-creditor record stays separate. Only the confirmed amount is deducted; the rest stays owed and reminders continue for it.
 - **Guests verify first.** An invitation link shows no amounts. The guest must verify the invited mobile number with an OTP, and a different number is refused. Invitation tokens are stored only as hashes.
 - **Reminders run on the server.** A worker sends reminders on days 3, 5 and 7 at 10:00 IST. Each (share, day) pair is recorded under a unique constraint, so a retry or a second worker never sends twice. Delivery goes through an outbox with retries.
+- **Phone notifications are free and opt-in.** Every in-app notification is also sent through the browser's Web Push service to devices whose owner turned notifications on (Profile → Phone notifications). It goes through the same outbox and retries as other deliveries. The server only sends to real browser push services, never to an arbitrary URL. Logging out removes that device. On iPhone it works once Evenly is added to the home screen (iOS 16.4 or later).
 - **AI suggests; people decide.** A receipt scan only prefills the title, amount, date and note, and each prefilled field is marked "please check". The AI never picks payers, participants or the split, and nothing is saved until the person taps Save.
 
 More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). To put the app online for free (Supabase + Render + Vercel), follow [docs/HOSTING.md](docs/HOSTING.md). General production notes are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Known limitations
 
-- **No SMS yet: demo mode.** Without an SMS provider, deploy with `OTP_PROVIDER=screen`, `NOTIFICATION_PROVIDER=inapp` and `DEMO_MODE=true`. The sign-in code is then shown on screen and reminders appear in the in-app inbox. This means **sign-in does not prove someone owns the number**: anyone who types a member's number (or has a guest's invite link and number) can sign in as them. Fine for a demo with test data; plug in a DLT-registered SMS provider before real users (see [DEPLOYMENT.md](docs/DEPLOYMENT.md)).
-- **No partial payments.** A payment report covers a whole share.
+- **No SMS yet: demo mode.** Without an SMS provider, deploy with `OTP_PROVIDER=screen`, `NOTIFICATION_PROVIDER=inapp` and `DEMO_MODE=true`. The sign-in code is then shown on screen, and reminders appear in the in-app inbox and as phone notifications for people who turned them on. This means **sign-in does not prove someone owns the number**: anyone who types a member's number (or has a guest's invite link and number) can sign in as them. Fine for a demo with test data; plug in a DLT-registered SMS provider before real users (see [DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 - **Reminders are sent per share.** Someone who owes several people in one group can receive more than one reminder on the same day.
 - **Only the group creator** can add or remove members.
 - **The in-memory request throttle is per instance.** OTP and receipt-scan limits are stored in Postgres and hold across instances.

@@ -34,6 +34,9 @@ Only the web app needs to be public. Set `API_INTERNAL_URL` on the web app to th
 | `DATABASE_POOL_SIZE` | Connections per process (default 10). Keep it low on small hosted poolers. |
 | `TRUST_PROXY_HOPS` | Reverse proxies in front of the API (default 1; use 2 for Vercel rewrite → Render), so rate limits see the visitor's IP. |
 | `OTP_IP_LIMIT_PER_HOUR` | OTP requests per IP per hour (default 20). Per-number limits always apply. |
+| `PUSH_ENABLED` | Phone notifications through Web Push (default `true`). Free; needs no account or extra keys. |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Optional. Push signing keys. If unset, they are derived from `APP_SECRET`, so changing `APP_SECRET` means people must turn notifications on again. Generate fixed ones with `npx web-push generate-vapid-keys`. |
+| `VAPID_SUBJECT` | Optional contact for push services (`https://…` or `mailto:…`). Defaults to `FRONTEND_BASE_URL`. |
 | `RUN_WORKER_IN_API` | Runs the reminder and notification loop inside the API process, for hosts without background workers. |
 
 ## Environment

@@ -47,6 +47,16 @@ const schema = z
     NOTIFICATION_PROVIDER: z.enum(['dev', 'inapp']).default('dev'),
     /** Explicit acknowledgement that this deployment is a demo: sign-in codes are shown on screen, not texted. */
     DEMO_MODE: bool,
+    /**
+     * Phone notifications through the browser's Web Push service (free; no SMS needed).
+     * Signing keys are derived from APP_SECRET unless VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY are set;
+     * changing APP_SECRET then means people turn notifications on again.
+     */
+    PUSH_ENABLED: z.enum(['true', 'false', '1', '0']).default('true').transform((v) => v === 'true' || v === '1'),
+    VAPID_PUBLIC_KEY: z.string().optional(),
+    VAPID_PRIVATE_KEY: z.string().optional(),
+    /** Contact for push services: an https URL or mailto:. Defaults to FRONTEND_BASE_URL when that is https. */
+    VAPID_SUBJECT: z.string().optional(),
     REMINDER_TIMEZONE: z.string().default('Asia/Kolkata'),
     REMINDER_LOCAL_HOUR: z.coerce.number().int().min(0).max(23).default(10),
     WORKER_INTERVAL_MS: z.coerce.number().int().min(1000).default(60_000),

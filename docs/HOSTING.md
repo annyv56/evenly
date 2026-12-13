@@ -64,6 +64,15 @@ To avoid this, create a free monitor at an uptime service such as UptimeRobot or
 
 One service awake all month fits within Render's free monthly hours.
 
+## Phone notifications (already on)
+
+Nothing to set up: push notifications are free and use keys derived from `APP_SECRET`. Each person turns them on for their own phone in **Profile → Phone notifications** (or from the card on the Alerts page), and can send themselves a test notification there.
+
+- **Android (Chrome, Samsung Internet, Edge, Firefox):** works straight from the browser.
+- **iPhone (iOS 16.4 or later):** open the site in Safari, tap Share → **Add to Home Screen**, then open Evenly from the home screen and turn notifications on there. Safari tabs can't receive them.
+
+Reminders and payment updates arrive while the Render service is awake, so the keep-awake monitor in step 4 also keeps notifications on time.
+
 ## 5. Try it
 
 1. Open your Vercel address on your phone and sign up; the code appears on screen.
