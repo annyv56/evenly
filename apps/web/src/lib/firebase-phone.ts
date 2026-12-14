@@ -26,13 +26,19 @@ async function load(config: FirebaseWebConfig) {
 /** Texts the code. `containerId` is an empty element for Firebase's invisible bot check. */
 export async function sendFirebaseCode(config: FirebaseWebConfig, mobileE164: string, containerId: string): Promise<ConfirmationResult> {
   const { auth, authMod } = await load(config);
-  verifier?.clear();
-  verifier = new authMod.RecaptchaVerifier(auth, containerId, { size: 'invisible' });
+  clearFirebaseCheck();
+  // A fresh element each time: Firebase refuses to render its check twice in the same element (resends).
+  const host = document.getElementById(containerId);
+  if (!host) throw new Error('Sign-in check could not start. Please reload the page.');
+  host.replaceChildren();
+  const slot = document.createElement('div');
+  host.appendChild(slot);
+  verifier = new authMod.RecaptchaVerifier(auth, slot, { size: 'invisible' });
   try {
     return await authMod.signInWithPhoneNumber(auth, mobileE164, verifier);
   } catch (e) {
-    verifier.clear();
-    verifier = null;
+    clearFirebaseCheck();
+    console.error('Firebase could not send the code', e);
     throw new Error(friendlyFirebaseError(e), { cause: e });
   }
 }
@@ -46,17 +52,28 @@ export async function confirmFirebaseCode(config: FirebaseWebConfig, confirmatio
     await authMod.signOut(auth).catch(() => undefined);
     return token;
   } catch (e) {
+    console.error('Firebase could not check the code', e);
     throw new Error(friendlyFirebaseError(e), { cause: e });
   }
 }
 
 export function clearFirebaseCheck() {
-  verifier?.clear();
+  try {
+    verifier?.clear();
+  } catch {
+    // already gone
+  }
   verifier = null;
 }
 
+/** Plain-language message, ending with Firebase's error code so problems can be diagnosed from a screenshot. */
 function friendlyFirebaseError(e: unknown): string {
   const code = (e as { code?: string })?.code ?? '';
+  const msg = describe(code);
+  return code ? `${msg} (${code.replace(/^auth\//, '')})` : msg;
+}
+
+function describe(code: string): string {
   switch (code) {
     case 'auth/invalid-verification-code':
       return "That code isn't right. Please check and try again.";
@@ -72,7 +89,14 @@ function friendlyFirebaseError(e: unknown): string {
       return 'Enter a valid 10-digit Indian mobile number.';
     case 'auth/network-request-failed':
       return 'You seem to be offline. Check your connection and try again.';
+    case 'auth/billing-not-enabled':
+      return "Sign-in by text needs the Firebase project's billing (Blaze plan) turned on. Please tell the person who runs this site.";
+    case 'auth/captcha-check-failed':
+    case 'auth/invalid-app-credential':
+    case 'auth/missing-app-credential':
+      return "The bot check failed. If this keeps happening, this site's address may be missing from Firebase's authorized domains.";
     case 'auth/operation-not-allowed':
+    case 'auth/admin-restricted-operation':
     case 'auth/unauthorized-domain':
     case 'auth/invalid-api-key':
     case 'auth/configuration-not-found':

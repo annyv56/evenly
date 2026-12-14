@@ -134,3 +134,22 @@ describe('config', () => {
     expect(() => configWith({ OTP_PROVIDER: 'firebase', NODE_ENV: 'production', FIREBASE_PROJECT_ID: PROJECT, FIREBASE_API_KEY: 'AIzaTest-public-web-key', NOTIFICATION_PROVIDER: 'inapp', EXPOSE_DEV_OTP: 'false' })).not.toThrow();
   });
 });
+
+describe('pasted Firebase settings', () => {
+  it('strips quotes, commas and labels copied from the console snippet', async () => {
+    const { loadConfig } = await import('../src/config/config.ts');
+    const c = loadConfig({
+      DATABASE_URL: 'postgres://u:p@localhost:5432/x',
+      APP_SECRET: 'x'.repeat(40),
+      OTP_PROVIDER: 'firebase',
+      FIREBASE_PROJECT_ID: ' "evenly-12345", ',
+      FIREBASE_API_KEY: 'apiKey: "AIzaSyA1234567890abcdefghijklmnop",',
+      FIREBASE_AUTH_DOMAIN: 'https://evenly-12345.firebaseapp.com/',
+      FIREBASE_APP_ID: "'1:123:web:abc'",
+    } as NodeJS.ProcessEnv);
+    expect(c.FIREBASE_PROJECT_ID).toBe('evenly-12345');
+    expect(c.FIREBASE_API_KEY).toBe('AIzaSyA1234567890abcdefghijklmnop');
+    expect(c.FIREBASE_AUTH_DOMAIN).toBe('evenly-12345.firebaseapp.com');
+    expect(c.FIREBASE_APP_ID).toBe('1:123:web:abc');
+  });
+});

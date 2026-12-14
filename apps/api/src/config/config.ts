@@ -5,6 +5,11 @@ const bool = z
   .optional()
   .transform((v) => v === 'true' || v === '1');
 
+/** Values copied from Firebase's config snippet often carry quotes, a trailing comma or a `key:` label. */
+const firebaseValue = z
+  .string()
+  .transform((v) => v.trim().replace(/^[A-Za-z]+\s*:(?!\/\/)\s*/, '').replace(/,$/, '').trim().replace(/^["'`]|["'`]$/g, '').trim());
+
 const schema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -45,10 +50,10 @@ const schema = z
      * firebase: Firebase Phone Auth texts the code and checks it on the phone; the API accepts Firebase's
      * signed proof (ID token) that the number was verified. The web config values below are public.
      */
-    FIREBASE_PROJECT_ID: z.string().regex(/^[a-z0-9-]{4,40}$/, 'FIREBASE_PROJECT_ID looks wrong (e.g. evenly-12345)').optional(),
-    FIREBASE_API_KEY: z.string().min(10).optional(),
-    FIREBASE_AUTH_DOMAIN: z.string().optional(),
-    FIREBASE_APP_ID: z.string().optional(),
+    FIREBASE_PROJECT_ID: firebaseValue.pipe(z.string().regex(/^[a-z0-9-]{4,40}$/, 'FIREBASE_PROJECT_ID looks wrong (e.g. evenly-12345)')).optional(),
+    FIREBASE_API_KEY: firebaseValue.pipe(z.string().regex(/^[A-Za-z0-9_-]{20,}$/, 'FIREBASE_API_KEY looks wrong (it starts with AIza)')).optional(),
+    FIREBASE_AUTH_DOMAIN: firebaseValue.transform((v) => v.replace(/^https?:\/\//, '').replace(/\/+$/, '')).optional(),
+    FIREBASE_APP_ID: firebaseValue.optional(),
     /** Texts allowed per day (local time zone), to stay inside Firebase's free allowance. */
     FIREBASE_DAILY_SMS_LIMIT: z.coerce.number().int().min(1).default(10),
     /** Dev only: return the OTP in the API response so local/e2e flows work without SMS. */
