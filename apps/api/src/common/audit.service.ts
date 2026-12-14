@@ -18,7 +18,8 @@ export type AuditAction =
   | 'RECEIPT_EXTRACTED'
   | 'ADMIN_LOGIN_SUCCEEDED'
   | 'ADMIN_LOGIN_FAILED'
-  | 'METRICS_EXCLUSION_CHANGED';
+  | 'METRICS_EXCLUSION_CHANGED'
+  | 'SMS_ALLOWANCE_CHANGED';
 
 /** Append-only audit trail (UPDATE/DELETE are blocked by a DB trigger). Always written inside the business transaction. */
 @Injectable()

@@ -7,6 +7,7 @@ import { Errors } from '../common/errors.ts';
 import { PrismaService } from '../prisma/prisma.service.ts';
 import { OTP_PROVIDER, type OtpProvider } from './otp.provider.ts';
 import { FirebaseTokenVerifier } from './firebase-token.ts';
+import { SmsAllowanceService } from './sms-allowance.ts';
 import type { OtpPurpose } from '../generated/prisma/client.ts';
 
 const OTP_TTL_MS = 5 * 60_000;
@@ -25,6 +26,7 @@ export class OtpService {
     @Inject(OTP_PROVIDER) private readonly provider: OtpProvider,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly firebase: FirebaseTokenVerifier,
+    private readonly allowance: SmsAllowanceService,
   ) {}
 
   private get usesFirebase() {
@@ -35,14 +37,6 @@ export class OtpService {
   private firebaseWebConfig() {
     const c = this.config;
     return { apiKey: c.FIREBASE_API_KEY!, authDomain: c.FIREBASE_AUTH_DOMAIN ?? `${c.FIREBASE_PROJECT_ID}.firebaseapp.com`, projectId: c.FIREBASE_PROJECT_ID!, ...(c.FIREBASE_APP_ID ? { appId: c.FIREBASE_APP_ID } : {}) };
-  }
-
-  /** Texts used today (local time zone). Every allowed request counts, so the free daily allowance is never exceeded. */
-  private async textsToday(now: Date) {
-    const [r] = await this.prisma.$queryRaw<{ n: number }[]>`
-      SELECT count(*)::int AS n FROM otp_challenges
-      WHERE created_at >= (date_trunc('day', ${now}::timestamptz AT TIME ZONE ${this.config.REMINDER_TIMEZONE}) AT TIME ZONE ${this.config.REMINDER_TIMEZONE})`;
-    return r!.n;
   }
 
   private hash(challengeId: string, code: string) {
@@ -65,23 +59,24 @@ export class OtpService {
     if (phone10 >= LIMITS.perPhone10Min || phoneDay >= LIMITS.perPhoneDay || ipHour >= this.config.OTP_IP_LIMIT_PER_HOUR) {
       throw Errors.tooMany();
     }
-    if (this.usesFirebase && (await this.textsToday(now)) >= this.config.FIREBASE_DAILY_SMS_LIMIT) {
-      throw Errors.tooMany("Today's sign-in texts have run out. Please try again tomorrow, or ask a friend who is already signed in to add you.");
-    }
-
     const code = otpCode();
     const id = randomUUID();
-    await this.prisma.otpChallenge.create({
-      data: {
-        id,
-        codeHash: this.hash(id, code),
-        mobileNumber: input.mobile,
-        purpose: input.purpose,
-        invitationId: input.invitationId ?? null,
-        expiresAt: new Date(now.getTime() + OTP_TTL_MS),
-        requestIp: input.ip ?? null,
-        createdAt: now,
-      },
+    await this.prisma.tx(async (tx) => {
+      // Texted codes count against today's allowance; checked and recorded together.
+      await this.allowance.reserve(tx);
+      await tx.otpChallenge.create({
+        data: {
+          id,
+          codeHash: this.hash(id, code),
+          mobileNumber: input.mobile,
+          purpose: input.purpose,
+          invitationId: input.invitationId ?? null,
+          expiresAt: new Date(now.getTime() + OTP_TTL_MS),
+          requestIp: input.ip ?? null,
+          texted: this.usesFirebase,
+          createdAt: now,
+        },
+      });
     });
     // With Firebase, the browser asks Firebase to text the code; this challenge only carries our limits.
     if (this.usesFirebase) return { expiresInSeconds: OTP_TTL_MS / 1000, provider: 'firebase' as const, firebase: this.firebaseWebConfig() };

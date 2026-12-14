@@ -71,6 +71,7 @@ On Render, open `evenly-api` → **Environment**, add `ADMIN_PASSWORD` with a lo
 - **Scoreboard:** the three capstone numbers, how each is measured, leading indicators and guardrails. **CSV** downloads it.
 - **Groups:** the acquisition log, one row per group, with **CSV for Google Sheets**. Tick **Test group** for dummy groups.
 - **Accounts:** tick your own and test accounts so they don't count.
+- **Sign-in texts:** texts used today against the daily limit. **+5 / +10 / +20 today** allows extra texts for the rest of the day only; the next day starts back at the standing limit. **Back to 10** takes today's extra away.
 
 ## Phone notifications (already on)
 
@@ -83,7 +84,7 @@ Reminders and payment updates arrive while the Render service is awake, so the k
 
 ## Real SMS sign-in (Firebase)
 
-Firebase Phone Auth texts real sign-in codes. Evenly caps it at 10 texts a day (India time) to stay within the free allowance; after that, new sign-ins see "Today's sign-in texts have run out" until midnight. People already signed in are not affected.
+Firebase Phone Auth texts real sign-in codes. Once billing is on, Firebase has no daily limit you can set, so Evenly enforces one: 10 texts a day (India time) by default (`FIREBASE_DAILY_SMS_LIMIT`). After that, new sign-ins see "Today's sign-in texts have run out" until midnight; people already signed in are not affected. Simultaneous requests take turns, so the limit can't be overshot. To allow more on a busy day, use **Admin → Sign-in texts → +5 / +10 / +20 today**; it applies to that day only.
 
 1. Go to console.firebase.google.com → **Add project** (Analytics not needed).
 2. **Build → Authentication → Get started → Sign-in method → Phone → Enable → Save.** Firebase may ask you to upgrade to the pay-as-you-go **Blaze** plan before it sends texts. If it does, set a budget alert of ₹100 in Google Cloud Billing; the 10-a-day cap keeps you within the free allowance.

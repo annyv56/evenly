@@ -1,5 +1,5 @@
 'use client';
-import { Download, LogOut, RefreshCw } from 'lucide-react';
+import { Download, LogOut, MessageSquareText, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Badge, Button, Card, ErrorState, Skeleton, TextInput, useToast } from '@/components/ui';
@@ -26,6 +26,7 @@ interface GroupRow {
   activeMembers: number; expenses: number; expenseDays: number; repeat: boolean; owedOver7Days: Money; settledWithin7Days: Money;
   settlementRate: number | null; stillOutstanding: Money;
 }
+interface SmsAllowance { textsAreSent: boolean; day: string; timeZone: string; used: number; dailyLimit: number; extraToday: number; limit: number; remaining: number }
 interface UserRow { id: string; name: string | null; mobile: string; createdAt: string; excluded: boolean; groups: number; groupsCreated: number }
 
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
@@ -194,10 +195,71 @@ function AccountsTab() {
   );
 }
 
+function TextsTab() {
+  const q = useApi<SmsAllowance>('/admin/sms');
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const change = async (path: string, body: object | undefined, done: string) => {
+    setBusy(true);
+    try {
+      await api.post(path, body);
+      toast(done);
+      void q.reload();
+    } catch (e) {
+      toast(e instanceof ApiError ? e.message : 'Could not update');
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (q.error) return <Card><ErrorState error={q.error} onRetry={q.reload} /></Card>;
+  if (!q.data) return <Skeleton className="h-64" />;
+  const d = q.data;
+  const pct = d.limit ? Math.min(100, Math.round((d.used / d.limit) * 100)) : 100;
+  const out = d.remaining === 0;
+  return (
+    <div className="space-y-4">
+      {!d.textsAreSent && (
+        <Card className="bg-amber-50 p-4 text-sm text-amber-900">Sign-in codes are not being texted right now (on-screen codes), so nothing here is used. Set <code>OTP_PROVIDER=firebase</code> on the API server to send texts.</Card>
+      )}
+      <Card className="p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium text-slate-500">Sign-in texts today</p>
+            <p className="mt-1 text-4xl font-bold tracking-tight tabular-nums">{d.used} <span className="text-xl font-semibold text-slate-400">of {d.limit}</span></p>
+            <p className={cn('mt-1 text-sm', out ? 'font-semibold text-owe-700' : 'text-slate-700')}>
+              {out ? 'Limit reached: new sign-ins are paused until midnight. People already signed in are not affected.' : `${d.remaining} left today`}
+            </p>
+          </div>
+          <MessageSquareText className="size-8 shrink-0 text-slate-300" />
+        </div>
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={d.used} aria-valuemin={0} aria-valuemax={d.limit} aria-label="Texts used today">
+          <div className={cn('h-full rounded-full', out ? 'bg-owe-600' : 'bg-brand-500')} style={{ width: `${pct}%` }} />
+        </div>
+        <p className="mt-3 text-xs text-slate-500">
+          Standing limit {d.dailyLimit} a day{d.extraToday > 0 && <> + {d.extraToday} extra allowed for today</>}. Resets at midnight India time ({d.day}). Every texted code counts, including resends.
+        </p>
+      </Card>
+      <Card className="p-5">
+        <h2 className="font-semibold">Allow more texts today</h2>
+        <p className="mt-1 text-sm text-slate-600">Extra texts are for today only; tomorrow goes back to {d.dailyLimit}. Firebase bills each text beyond its free allowance.</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {[5, 10, 20].map((n) => (
+            <Button key={n} variant="outline" size="sm" disabled={busy} onClick={() => change('/admin/sms/allow-more', { count: n }, `${n} more texts allowed today`)}>+{n} today</Button>
+          ))}
+          {d.extraToday > 0 && (
+            <Button variant="ghost" size="sm" disabled={busy} onClick={() => change('/admin/sms/reset', undefined, `Back to ${d.dailyLimit} today`)}>Back to {d.dailyLimit}</Button>
+          )}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
 const TABS = [
   { key: 'scoreboard', label: 'Scoreboard' },
   { key: 'groups', label: 'Groups' },
   { key: 'accounts', label: 'Accounts' },
+  { key: 'texts', label: 'Sign-in texts' },
 ] as const;
 
 export default function AdminPage() {
@@ -229,7 +291,7 @@ export default function AdminPage() {
           </button>
         ))}
       </nav>
-      {tab === 'scoreboard' ? <ScoreboardTab /> : tab === 'groups' ? <GroupsTab /> : <AccountsTab />}
+      {tab === 'scoreboard' ? <ScoreboardTab /> : tab === 'groups' ? <GroupsTab /> : tab === 'accounts' ? <AccountsTab /> : <TextsTab />}
     </div>
   );
 }

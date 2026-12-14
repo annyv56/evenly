@@ -106,6 +106,8 @@ model OtpChallenge {
   expiresAt    DateTime   @map("expires_at") @db.Timestamptz(3)
   consumedAt   DateTime?  @map("consumed_at") @db.Timestamptz(3)
   requestIp    String?    @map("request_ip") @db.VarChar(64)
+  /// True when the code was sent by text (counts against the daily text allowance).
+  texted       Boolean    @default(false)
   createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([mobileNumber, createdAt])
@@ -384,4 +386,13 @@ model PushSubscription {
 
   @@index([userId])
   @@map("push_subscriptions")
+}
+
+/// Extra sign-in texts the admin allowed for one day (India time), on top of FIREBASE_DAILY_SMS_LIMIT.
+model SmsAllowanceDay {
+  day       DateTime @id @db.Date
+  extra     Int      @default(0)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("sms_allowance_days")
 }

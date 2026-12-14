@@ -10,6 +10,7 @@ import { AuthController } from './auth/auth.controller.ts';
 import { AuthGuard } from './auth/auth.guard.ts';
 import { DevOtpProvider, ScreenOtpProvider, OTP_PROVIDER } from './auth/otp.provider.ts';
 import { OtpService } from './auth/otp.service.ts';
+import { SmsAllowanceService } from './auth/sms-allowance.ts';
 import { FIREBASE_KEYS, FirebaseTokenVerifier, remoteFirebaseKeys } from './auth/firebase-token.ts';
 import type { JWTVerifyGetKey } from 'jose';
 import { SessionService } from './auth/session.service.ts';
@@ -97,6 +98,7 @@ export class AppModule {
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_FILTER, useClass: AllExceptionsFilter },
         OtpService,
+        SmsAllowanceService,
         { provide: FIREBASE_KEYS, useFactory: () => opts.firebaseKeys ?? remoteFirebaseKeys() },
         FirebaseTokenVerifier,
         SessionService,

@@ -29,6 +29,13 @@ test('admin signs in, sees the scoreboard, and can mark a test account', async (
   await box.click(); // put it back
   await expect(box).toBeChecked({ checked: before });
 
+  await page.getByRole('tab', { name: 'Sign-in texts' }).click();
+  await expect(page.getByText('Sign-in texts today')).toBeVisible();
+  await page.getByRole('button', { name: '+5 today' }).click();
+  await expect(page.getByText(/\+ 5 extra allowed for today/)).toBeVisible();
+  await page.getByRole('button', { name: /^Back to \d+$/ }).click(); // put it back
+  await expect(page.getByText(/extra allowed for today/)).toHaveCount(0);
+
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.waitForURL(/\/admin\/login/);
   await page.goto('/admin');

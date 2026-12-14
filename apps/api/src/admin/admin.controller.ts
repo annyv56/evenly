@@ -9,9 +9,11 @@ import { PrismaService } from '../prisma/prisma.service.ts';
 import { ADMIN_COOKIE, AdminAuthService, AdminGuard } from './admin-auth.ts';
 import { MetricsService } from './metrics.service.ts';
 import { toCsv } from './csv.ts';
+import { SmsAllowanceService } from '../auth/sms-allowance.ts';
 
 const loginSchema = z.object({ password: z.string().min(1).max(200) });
 const excludeSchema = z.object({ excluded: z.boolean() });
+const allowMoreSchema = z.object({ count: z.number().int().min(1).max(100) });
 
 /** Admin dashboard API. Not tied to a user account: @Public skips user sign-in, AdminGuard checks the admin cookie. */
 @Controller('admin')
@@ -21,6 +23,7 @@ export class AdminController {
     private readonly auth: AdminAuthService,
     private readonly metrics: MetricsService,
     private readonly prisma: PrismaService,
+    private readonly sms: SmsAllowanceService,
   ) {}
 
   @Post('login')
@@ -52,6 +55,28 @@ export class AdminController {
   @UseGuards(AdminGuard)
   groups() {
     return this.metrics.groups();
+  }
+
+  /** Sign-in texts used today and today's allowance. */
+  @Get('sms')
+  @UseGuards(AdminGuard)
+  smsStatus() {
+    return this.sms.status();
+  }
+
+  /** Allow more sign-in texts for today only; tomorrow starts back at the standing limit. */
+  @Post('sms/allow-more')
+  @HttpCode(200)
+  @UseGuards(AdminGuard)
+  allowMore(@Body(new ZodPipe(allowMoreSchema)) body: z.infer<typeof allowMoreSchema>) {
+    return this.sms.allowMoreToday(body.count);
+  }
+
+  @Post('sms/reset')
+  @HttpCode(200)
+  @UseGuards(AdminGuard)
+  resetSms() {
+    return this.sms.resetToday();
   }
 
   @Get('users')

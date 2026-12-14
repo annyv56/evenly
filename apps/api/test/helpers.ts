@@ -37,7 +37,7 @@ export async function setupApp(start = '2026-12-01T06:00:00Z', cfg = config, pus
 export async function resetDb(prisma: PrismaService) {
   // audit_logs and settlements have no-delete triggers; TRUNCATE bypasses row triggers (test DB only).
   await prisma.$executeRawUnsafe(`TRUNCATE users, otp_challenges, sessions, groups, group_members, invitations, expenses, expense_payments,
-    expense_shares, payment_reports, settlements, reminder_events, notifications, notification_deliveries, audit_logs, push_subscriptions CASCADE`);
+    expense_shares, payment_reports, settlements, reminder_events, notifications, notification_deliveries, audit_logs, push_subscriptions, sms_allowance_days CASCADE`);
 }
 
 let phoneSeq = 0;

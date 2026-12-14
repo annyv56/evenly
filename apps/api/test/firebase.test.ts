@@ -7,7 +7,7 @@ import { PrismaService } from '../src/prisma/prisma.service.ts';
 import { configWith, phone, resetDb, type TestContext } from './helpers.ts';
 
 const PROJECT = 'evenly-test';
-const cfg = configWith({ OTP_PROVIDER: 'firebase', FIREBASE_PROJECT_ID: PROJECT, FIREBASE_API_KEY: 'AIzaTest-public-web-key', FIREBASE_DAILY_SMS_LIMIT: '4', EXPOSE_DEV_OTP: 'false' });
+const cfg = configWith({ OTP_PROVIDER: 'firebase', FIREBASE_PROJECT_ID: PROJECT, FIREBASE_API_KEY: 'AIzaTest-public-web-key', FIREBASE_DAILY_SMS_LIMIT: '4', EXPOSE_DEV_OTP: 'false', ADMIN_PASSWORD: 'correct-horse-battery' });
 
 let ctx: TestContext;
 let googleKey: CryptoKey;
@@ -104,6 +104,44 @@ describe('sign-in with Firebase texts', () => {
     expect(out.body.message).toMatch(/run out/);
     ctx.clock.set('2026-12-01T18:31:00Z'); // 00:01 on 2 Dec in India
     await ctx.http().post('/api/v1/auth/send-otp').send({ mobile: phone() }).expect(200);
+  });
+
+  it('never goes over the allowance when many people ask at the same moment', async () => {
+    const results = await Promise.all(Array.from({ length: 9 }, () => ctx.http().post('/api/v1/auth/send-otp').send({ mobile: phone() })));
+    expect(results.filter((r) => r.status === 200)).toHaveLength(4);
+    expect(results.filter((r) => r.status === 429)).toHaveLength(5);
+    expect(await ctx.prisma.otpChallenge.count()).toBe(4);
+  });
+
+  it('the admin can allow more texts for today only', async () => {
+    const admin = request.agent(ctx.app.getHttpServer());
+    await admin.get('/api/v1/admin/sms').expect(401);
+    await admin.post('/api/v1/admin/sms/allow-more').send({ count: 2 }).expect(401);
+    await admin.post('/api/v1/admin/login').send({ password: 'correct-horse-battery' }).expect(200);
+    // A code shown on screen earlier today (before texts were switched on) does not use the allowance.
+    await ctx.prisma.otpChallenge.create({ data: { mobileNumber: '+919800000000', purpose: 'LOGIN', codeHash: 'x', expiresAt: ctx.clock.now(), texted: false, createdAt: ctx.clock.now() } });
+
+    for (let i = 0; i < 4; i++) await ctx.http().post('/api/v1/auth/send-otp').send({ mobile: phone() }).expect(200);
+    await ctx.http().post('/api/v1/auth/send-otp').send({ mobile: phone() }).expect(429);
+    expect((await admin.get('/api/v1/admin/sms').expect(200)).body).toMatchObject({ textsAreSent: true, day: '2026-12-01', used: 4, dailyLimit: 4, extraToday: 0, limit: 4, remaining: 0 });
+
+    await admin.post('/api/v1/admin/sms/allow-more').send({ count: 0 }).expect(400);
+    await admin.post('/api/v1/admin/sms/allow-more').send({ count: 500 }).expect(400);
+    const more = await admin.post('/api/v1/admin/sms/allow-more').send({ count: 2 }).expect(200);
+    expect(more.body).toMatchObject({ extraToday: 2, limit: 6, remaining: 2 });
+    await ctx.http().post('/api/v1/auth/send-otp').send({ mobile: phone() }).expect(200);
+    await ctx.http().post('/api/v1/auth/send-otp').send({ mobile: phone() }).expect(200);
+    await ctx.http().post('/api/v1/auth/send-otp').send({ mobile: phone() }).expect(429);
+    expect(await ctx.prisma.auditLog.count({ where: { action: 'SMS_ALLOWANCE_CHANGED' } })).toBe(1);
+
+    // The extra is for that day only: tomorrow is back to the standing limit.
+    ctx.clock.set('2026-12-01T18:31:00Z'); // 00:01 on 2 Dec in India
+    await admin.post('/api/v1/admin/login').send({ password: 'correct-horse-battery' }).expect(200); // admin sessions last 12 hours
+    expect((await admin.get('/api/v1/admin/sms').expect(200)).body).toMatchObject({ day: '2026-12-02', used: 0, extraToday: 0, limit: 4 });
+
+    // Reset takes back today's extra.
+    await admin.post('/api/v1/admin/sms/allow-more').send({ count: 10 }).expect(200);
+    expect((await admin.post('/api/v1/admin/sms/reset').expect(200)).body).toMatchObject({ extraToday: 0, limit: 4 });
   });
 
   it('a guest joins from an invitation with a Firebase-verified number', async () => {
