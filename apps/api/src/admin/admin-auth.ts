@@ -51,9 +51,10 @@ export class AdminAuthService {
 
   async login(password: string, ip: string | undefined, res: Response) {
     if (!this.enabled) throw Errors.notFound('Page');
+    const now = this.clock.now();
     const [byIp, total] = await Promise.all([
-      this.prisma.$queryRaw<{ n: number }[]>`SELECT count(*)::int AS n FROM audit_logs WHERE action = 'ADMIN_LOGIN_FAILED' AND created_at > now() - interval '15 minutes' AND data->>'ip' = ${ip ?? ''}`,
-      this.prisma.$queryRaw<{ n: number }[]>`SELECT count(*)::int AS n FROM audit_logs WHERE action = 'ADMIN_LOGIN_FAILED' AND created_at > now() - interval '1 hour'`,
+      this.prisma.$queryRaw<{ n: number }[]>`SELECT count(*)::int AS n FROM audit_logs WHERE action = 'ADMIN_LOGIN_FAILED' AND created_at > ${now}::timestamptz - interval '15 minutes' AND data->>'ip' = ${ip ?? ''}`,
+      this.prisma.$queryRaw<{ n: number }[]>`SELECT count(*)::int AS n FROM audit_logs WHERE action = 'ADMIN_LOGIN_FAILED' AND created_at > ${now}::timestamptz - interval '1 hour'`,
     ]);
     if (byIp[0]!.n >= FAILS_PER_IP || total[0]!.n >= FAILS_TOTAL) throw Errors.tooMany('Too many wrong passwords. Wait 15 minutes and try again.');
 

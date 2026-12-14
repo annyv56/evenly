@@ -37,7 +37,7 @@ export async function setupApp(start = '2026-12-01T06:00:00Z', cfg = config, pus
 export async function resetDb(prisma: PrismaService) {
   // audit_logs and settlements have no-delete triggers; TRUNCATE bypasses row triggers (test DB only).
   await prisma.$executeRawUnsafe(`TRUNCATE users, otp_challenges, sessions, groups, group_members, invitations, expenses, expense_payments,
-    expense_shares, payment_reports, settlements, reminder_events, notifications, notification_deliveries, audit_logs, push_subscriptions, sms_allowance_days CASCADE`);
+    expense_shares, payment_reports, settlements, reminder_events, notifications, notification_deliveries, audit_logs, push_subscriptions, sms_allowance_days, outreach_entries, feedback_notes CASCADE`);
 }
 
 let phoneSeq = 0;
@@ -61,6 +61,7 @@ export async function login(ctx: TestContext, mobile: string, name?: string): Pr
 export async function acceptInvite(ctx: TestContext, url: string, mobile: string): Promise<TestAgent> {
   const token = url.split('/invite/')[1]!;
   const agent = request.agent(ctx.app.getHttpServer());
+  await agent.get(`/api/v1/invitations/${token}/preview`).expect(200); // the invite page loads first, as in the browser
   const sent = await agent.post(`/api/v1/invitations/${token}/verify`).send({ mobile }).expect(200);
   await agent.post(`/api/v1/invitations/${token}/accept`).send({ mobile, code: sent.body.displayCode }).expect(200);
   ctx.clock.set(new Date(ctx.clock.now().getTime() + 31_000));

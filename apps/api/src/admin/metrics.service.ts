@@ -24,6 +24,18 @@ export const DEFINITIONS = {
     'Of the money owed on shared expenses at least 7 days old, the share (by value) that the person owed confirmed receiving within 7 days of the expense being entered. Expenses deleted more than a day after entry stay in as unpaid.',
 };
 
+/** Actions that show a person actually using the group (not just being in it). */
+const ACTIVITY = `'EXPENSE_CREATED', 'EXPENSE_EDITED', 'PAYMENT_REPORTED', 'PAYMENT_CONFIRMED', 'PAYMENT_REJECTED'`;
+const DORMANT_DAYS = 14;
+
+export type GroupHealth = 'NOT_STARTED' | 'HEALTHY' | 'ONE_PERSON' | 'DORMANT';
+export const HEALTH_LABELS: Record<GroupHealth, string> = {
+  NOT_STARTED: 'No shared expense yet',
+  HEALTHY: '2+ people active in the last 30 days',
+  ONE_PERSON: 'Only one person active in the last 30 days (churn risk)',
+  DORMANT: `Nothing for ${DORMANT_DAYS}+ days`,
+};
+
 const n = (v: unknown) => Number(v ?? 0);
 const m = (v: string | null | undefined) => money(paise(v ?? '0'));
 const pct = (num: number, den: number) => (den === 0 ? null : Math.round((num / den) * 1000) / 10);
@@ -163,13 +175,114 @@ export class MetricsService {
     };
   }
 
+  private health(expenses: number, lastActivity: Date | null, active30d: number): GroupHealth {
+    if (expenses === 0) return 'NOT_STARTED';
+    if (!lastActivity || this.clock.now().getTime() - lastActivity.getTime() > DORMANT_DAYS * 86_400_000) return 'DORMANT';
+    return active30d >= 2 ? 'HEALTHY' : 'ONE_PERSON';
+  }
+
+  /** Where groups and invited friends drop off, step by step, plus weekly trends and group health. */
+  async funnel() {
+    const [[people], [groups], weekly, health] = await Promise.all([
+      this.q<Record<string, number>>(`,
+        invited_people AS (
+          SELECT gm.* FROM group_members gm JOIN real_groups g ON g.id = gm.group_id
+          LEFT JOIN users u ON u.id = gm.user_id
+          WHERE gm.user_id IS DISTINCT FROM g.created_by AND NOT coalesce(u.metrics_excluded, false)
+        )
+        SELECT count(*)::int AS added,
+          count(*) FILTER (WHERE EXISTS (SELECT 1 FROM invitations i WHERE i.member_id = ip.id))::int AS link_sent,
+          -- Asking for a code from the link or accepting it means it was opened (covers links opened before opens were recorded).
+          count(*) FILTER (WHERE EXISTS (SELECT 1 FROM invitations i WHERE i.member_id = ip.id AND (i.first_opened_at IS NOT NULL OR i.accepted_at IS NOT NULL
+             OR EXISTS (SELECT 1 FROM otp_challenges oc WHERE oc.invitation_id = i.id))))::int AS opened,
+          count(*) FILTER (WHERE EXISTS (SELECT 1 FROM otp_challenges oc JOIN invitations i ON i.id = oc.invitation_id WHERE i.member_id = ip.id))::int AS code_requested,
+          count(*) FILTER (WHERE ip.joined_at IS NOT NULL)::int AS joined,
+          count(*) FILTER (WHERE EXISTS (SELECT 1 FROM onboarded o WHERE o.group_id = ip.group_id AND o.user_id = ip.user_id))::int AS in_expense,
+          count(*) FILTER (WHERE EXISTS (SELECT 1 FROM payment_reports r WHERE r.reported_by = ip.id))::int AS reported,
+          count(*) FILTER (WHERE EXISTS (SELECT 1 FROM settlements st WHERE st.debtor_member_id = ip.id))::int AS confirmed
+        FROM invited_people ip`),
+      this.q<Record<string, number>>(`,
+        group_activity AS (
+          SELECT a.group_id, count(DISTINCT a.actor_user_id)::int AS active FROM audit_logs a
+          JOIN users u ON u.id = a.actor_user_id AND NOT u.metrics_excluded
+          WHERE a.action IN (${ACTIVITY}) GROUP BY a.group_id
+        )
+        SELECT count(*)::int AS created,
+          count(*) FILTER (WHERE EXISTS (SELECT 1 FROM invitations i WHERE i.group_id = g.id))::int AS invited,
+          count(*) FILTER (WHERE (SELECT count(*) FROM group_members gm WHERE gm.group_id = g.id AND gm.joined_at IS NOT NULL) >= 2)::int AS second_joined,
+          count(*) FILTER (WHERE d.group_id IS NOT NULL)::int AS first_expense,
+          count(*) FILTER (WHERE coalesce(ga.active, 0) >= 2)::int AS two_active,
+          count(*) FILTER (WHERE d.days >= 2)::int AS repeat,
+          count(*) FILTER (WHERE EXISTS (SELECT 1 FROM owed_shares os WHERE os.group_id = g.id AND os.settled_7d > 0))::int AS settled_7d
+        FROM real_groups g
+        LEFT JOIN expense_days d ON d.group_id = g.id
+        LEFT JOIN group_activity ga ON ga.group_id = g.id`),
+      this.q<{ week: string; groups: number; joined: number; active: number; expenses: number; owed: string; confirmed: string }>(`,
+        weeks AS (
+          SELECT wk, wk AT TIME ZONE $2 AS starts, (wk + interval '1 week') AT TIME ZONE $2 AS ends
+          FROM generate_series(date_trunc('week', $1::timestamptz AT TIME ZONE $2) - interval '7 weeks',
+                               date_trunc('week', $1::timestamptz AT TIME ZONE $2), interval '1 week') AS wk
+        )
+        SELECT w.wk::date::text AS week,
+          (SELECT count(*) FROM real_groups g WHERE g.created_at >= w.starts AND g.created_at < w.ends)::int AS groups,
+          (SELECT count(*) FROM group_members gm JOIN real_groups g ON g.id = gm.group_id JOIN users u ON u.id = gm.user_id AND NOT u.metrics_excluded
+             WHERE gm.user_id <> g.created_by AND gm.joined_at >= w.starts AND gm.joined_at < w.ends)::int AS joined,
+          (SELECT count(DISTINCT a.actor_user_id) FROM audit_logs a JOIN real_groups g ON g.id = a.group_id
+             JOIN users u ON u.id = a.actor_user_id AND NOT u.metrics_excluded
+             WHERE a.action IN (${ACTIVITY}) AND a.created_at >= w.starts AND a.created_at < w.ends)::int AS active,
+          (SELECT count(*) FROM counted_expenses e WHERE e.created_at >= w.starts AND e.created_at < w.ends)::int AS expenses,
+          (SELECT coalesce(sum(s.share_amount), 0) FROM counted_expenses e JOIN expense_shares s ON s.expense_id = e.id
+             WHERE s.member_id <> s.creditor_member_id AND e.created_at >= w.starts AND e.created_at < w.ends)::text AS owed,
+          (SELECT coalesce(sum(st.amount), 0) FROM settlements st JOIN expense_shares s ON s.id = st.expense_share_id
+             JOIN expenses e ON e.id = s.expense_id JOIN real_groups g ON g.id = e.group_id
+             WHERE st.confirmed_at >= w.starts AND st.confirmed_at < w.ends)::text AS confirmed
+        FROM weeks w ORDER BY w.wk`),
+      this.groups(),
+    ]);
+
+    const steps = (rows: [string, string, number][]) =>
+      rows.map(([key, label, value], i) => {
+        const prev = i === 0 ? null : rows[i - 1]![2];
+        return { key, label, value, ofPrevious: prev === null ? null : pct(value, prev), ofFirst: pct(value, rows[0]![2]) };
+      });
+    const real = health.items.filter((g) => !g.excluded);
+    const healthCounts = (Object.keys(HEALTH_LABELS) as GroupHealth[]).map((key) => ({ key, label: HEALTH_LABELS[key], groups: real.filter((g) => g.health === key).length }));
+
+    return {
+      asOf: this.clock.now().toISOString(),
+      timeZone: this.config.REMINDER_TIMEZONE,
+      groups: steps([
+        ['created', 'Groups created', n(groups!.created)],
+        ['invited', 'Sent at least one invite link', n(groups!.invited)],
+        ['secondJoined', 'A second person joined', n(groups!.second_joined)],
+        ['firstExpense', 'Logged a shared expense', n(groups!.first_expense)],
+        ['twoActive', 'More than one active member', n(groups!.two_active)],
+        ['settled', 'Money settled within 7 days', n(groups!.settled_7d)],
+        ['repeat', 'Came back: expenses on 2+ different days', n(groups!.repeat)],
+      ]),
+      people: steps([
+        ['added', 'Friends added to a group', n(people!.added)],
+        ['linkSent', 'Invite link created for them', n(people!.link_sent)],
+        ['opened', 'Opened the link', n(people!.opened)],
+        ['codeRequested', 'Asked for a sign-in code from the link', n(people!.code_requested)],
+        ['joined', 'Joined the group', n(people!.joined)],
+        ['inExpense', 'Part of a shared expense (onboarded)', n(people!.in_expense)],
+        ['reported', 'Tapped "I have paid"', n(people!.reported)],
+        ['confirmed', 'Had a payment confirmed', n(people!.confirmed)],
+      ]),
+      peopleNote: 'A friend can also join by signing in with the invited number without opening the link, so a later step can be larger than an earlier one.',
+      weekly: weekly.map((w) => ({ weekStarting: w.week, groupsCreated: n(w.groups), friendsJoined: n(w.joined), activePeople: n(w.active), sharedExpenses: n(w.expenses), owed: m(w.owed), confirmed: m(w.confirmed) })),
+      health: healthCounts,
+    };
+  }
+
   /** Acquisition log: one row per group (including excluded ones, marked), for the Google Sheet. */
   async groups() {
     const rows = await this.prisma.$queryRawUnsafe<
       {
         id: string; name: string; created_at: Date; excluded: boolean; creator: string | null; members: number; invited: number; joined: number;
         onboarded: number; active: number; days: number | null; expenses: number | null; first_at: Date | null; last_at: Date | null;
-        owed: string; settled: string; outstanding: string;
+        owed: string; settled: string; outstanding: string; settled_any_7d: boolean; last_activity: Date | null; active_30d: number;
       }[]
     >(`
       WITH ${this.base.replace('real_groups AS (SELECT * FROM groups WHERE NOT metrics_excluded)', 'real_groups AS (SELECT * FROM groups)')}
@@ -179,10 +292,14 @@ export class MetricsService {
         (SELECT count(*) FROM group_members gm WHERE gm.group_id = g.id AND gm.joined_at IS NOT NULL)::int AS joined,
         (SELECT count(*) FROM onboarded o JOIN users u ON u.id = o.user_id WHERE o.group_id = g.id)::int AS onboarded,
         (SELECT count(DISTINCT a.actor_user_id) FROM audit_logs a JOIN users u ON u.id = a.actor_user_id AND NOT u.metrics_excluded
-           WHERE a.group_id = g.id AND a.action IN ('EXPENSE_CREATED', 'EXPENSE_EDITED', 'PAYMENT_REPORTED', 'PAYMENT_CONFIRMED', 'PAYMENT_REJECTED'))::int AS active,
+           WHERE a.group_id = g.id AND a.action IN (${ACTIVITY}))::int AS active,
+        (SELECT max(a.created_at) FROM audit_logs a WHERE a.group_id = g.id AND a.action IN (${ACTIVITY})) AS last_activity,
+        (SELECT count(DISTINCT a.actor_user_id) FROM audit_logs a JOIN users u ON u.id = a.actor_user_id AND NOT u.metrics_excluded
+           WHERE a.group_id = g.id AND a.action IN (${ACTIVITY}) AND a.created_at > $1::timestamptz - interval '30 days')::int AS active_30d,
         d.days, d.expenses, d.first_at, d.last_at,
         (SELECT coalesce(sum(share_amount), 0) FROM owed_shares os WHERE os.group_id = g.id AND os.matured)::text AS owed,
         (SELECT coalesce(sum(settled_7d), 0) FROM owed_shares os WHERE os.group_id = g.id AND os.matured)::text AS settled,
+        EXISTS (SELECT 1 FROM owed_shares os WHERE os.group_id = g.id AND os.settled_7d > 0) AS settled_any_7d,
         (SELECT coalesce(sum(s.outstanding_amount), 0) FROM expense_shares s JOIN expenses e ON e.id = s.expense_id
            WHERE e.group_id = g.id AND e.status = 'ACTIVE')::text AS outstanding
       FROM groups g
@@ -215,8 +332,12 @@ export class MetricsService {
           owedOver7Days: money(owed),
           settledWithin7Days: money(settled),
           settlementRate: pct(settled, owed),
-          settledWithin7DaysAny: settled > 0,
+          // Any money confirmed within 7 days of its expense, including expenses not yet 7 days old.
+          settledWithin7DaysAny: r.settled_any_7d,
           stillOutstanding: m(r.outstanding),
+          lastActivityAt: r.last_activity?.toISOString() ?? null,
+          activeMembersLast30Days: n(r.active_30d),
+          health: this.health(n(r.expenses), r.last_activity, n(r.active_30d)),
         };
       }),
     };

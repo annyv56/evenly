@@ -97,6 +97,8 @@ export class InvitationsService {
     const { inv, inviter, state } = await this.load(token);
     const inviterName = inviter.name ?? 'A friend';
     if (state === 'EXPIRED' || state === 'REVOKED') return { state, inviterName };
+    // For the drop-off funnel: the first time the link is opened (nothing about the visitor is kept).
+    if (!inv.firstOpenedAt) await this.prisma.invitation.updateMany({ where: { id: inv.id, firstOpenedAt: null }, data: { firstOpenedAt: this.clock.now() } });
     return {
       state,
       groupName: inv.group.name,

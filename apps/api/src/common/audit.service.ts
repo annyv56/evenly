@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Clock } from './clock.ts';
 import type { Tx } from '../prisma/prisma.service.ts';
 
 export type AuditAction =
@@ -24,6 +25,8 @@ export type AuditAction =
 /** Append-only audit trail (UPDATE/DELETE are blocked by a DB trigger). Always written inside the business transaction. */
 @Injectable()
 export class AuditService {
+  constructor(private readonly clock: Clock) {}
+
   async log(
     tx: Tx,
     entry: { actorUserId: string | null; action: AuditAction; entityType: string; entityId: string; groupId?: string | null; data?: Record<string, unknown> },
@@ -36,6 +39,7 @@ export class AuditService {
         entityId: entry.entityId,
         groupId: entry.groupId ?? null,
         data: (entry.data ?? {}) as object,
+        createdAt: this.clock.now(),
       },
     });
   }

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
@@ -9,6 +9,7 @@ import { PrismaService } from '../prisma/prisma.service.ts';
 import { ADMIN_COOKIE, AdminAuthService, AdminGuard } from './admin-auth.ts';
 import { MetricsService } from './metrics.service.ts';
 import { toCsv } from './csv.ts';
+import { feedbackSchema, OutreachService, outreachPatchSchema, outreachSchema } from './outreach.service.ts';
 import { SmsAllowanceService } from '../auth/sms-allowance.ts';
 
 const loginSchema = z.object({ password: z.string().min(1).max(200) });
@@ -24,7 +25,19 @@ export class AdminController {
     private readonly metrics: MetricsService,
     private readonly prisma: PrismaService,
     private readonly sms: SmsAllowanceService,
+    private readonly outreach: OutreachService,
   ) {}
+
+  private csv(res: Response, name: string, csv: string) {
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${name}-${this.today()}.csv"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.send('\uFEFF' + csv);
+  }
+
+  private today() {
+    return new Date().toISOString().slice(0, 10);
+  }
 
   @Post('login')
   @HttpCode(200)
@@ -55,6 +68,82 @@ export class AdminController {
   @UseGuards(AdminGuard)
   groups() {
     return this.metrics.groups();
+  }
+
+  /** Drop-off funnel (groups and invited friends), weekly trends and group health. */
+  @Get('funnel')
+  @UseGuards(AdminGuard)
+  funnel() {
+    return this.metrics.funnel();
+  }
+
+  /** Acquisition log of groups approached, with feedback notes. */
+  @Get('outreach')
+  @UseGuards(AdminGuard)
+  outreachList() {
+    return this.outreach.list();
+  }
+
+  @Post('outreach')
+  @UseGuards(AdminGuard)
+  outreachCreate(@Body(new ZodPipe(outreachSchema)) body: z.infer<typeof outreachSchema>) {
+    return this.outreach.create(body);
+  }
+
+  @Patch('outreach/:id')
+  @UseGuards(AdminGuard)
+  outreachUpdate(@Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(outreachPatchSchema)) body: z.infer<typeof outreachPatchSchema>) {
+    return this.outreach.update(id, body);
+  }
+
+  @Delete('outreach/:id')
+  @HttpCode(204)
+  @UseGuards(AdminGuard)
+  outreachRemove(@Param('id', ParseUUIDPipe) id: string) {
+    return this.outreach.remove(id);
+  }
+
+  @Post('outreach/:id/feedback')
+  @UseGuards(AdminGuard)
+  feedbackCreate(@Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(feedbackSchema)) body: z.infer<typeof feedbackSchema>) {
+    return this.outreach.addFeedback(id, body);
+  }
+
+  @Delete('feedback/:id')
+  @HttpCode(204)
+  @UseGuards(AdminGuard)
+  feedbackRemove(@Param('id', ParseUUIDPipe) id: string) {
+    return this.outreach.removeFeedback(id);
+  }
+
+  @Get('export/outreach.csv')
+  @UseGuards(AdminGuard)
+  async outreachCsv(@Res() res: Response) {
+    const { items } = await this.outreach.list();
+    this.csv(res, 'evenly-acquisition-log', toCsv(
+      ['Group approached', 'Contact', 'Channel', 'Approached on', 'Status', 'Evenly group', 'Signed up', 'More than 1 active member', 'Settled within 7 days', 'Group health', 'Feedback notes', 'Notes'],
+      items.map((i) => [i.label, i.contactName ?? '', i.channel, i.approachedOn, i.status, i.group?.name ?? '', i.signedUp ? 'yes' : 'no', i.moreThanOneActive ? 'yes' : 'no', i.settledWithin7Days ? 'yes' : 'no', i.group?.health ?? '', i.feedback.length, i.notes ?? '']),
+    ));
+  }
+
+  @Get('export/feedback.csv')
+  @UseGuards(AdminGuard)
+  async feedbackCsv(@Res() res: Response) {
+    const { items } = await this.outreach.list();
+    this.csv(res, 'evenly-feedback', toCsv(
+      ['Group', 'Evenly group', 'Person', 'Date', 'What they said'],
+      items.flatMap((i) => i.feedback.map((f) => [i.label, i.group?.name ?? '', f.person, f.heardOn, f.notes])),
+    ));
+  }
+
+  @Get('export/weekly.csv')
+  @UseGuards(AdminGuard)
+  async weeklyCsv(@Res() res: Response) {
+    const f = await this.metrics.funnel();
+    this.csv(res, 'evenly-weekly', toCsv(
+      ['Week starting', 'Groups created', 'Friends joined', 'Active people', 'Shared expenses', 'Owed (₹)', 'Confirmed paid (₹)'],
+      f.weekly.map((w) => [w.weekStarting, w.groupsCreated, w.friendsJoined, w.activePeople, w.sharedExpenses, w.owed.amount, w.confirmed.amount]),
+    ));
   }
 
   /** Sign-in texts used today and today's allowance. */

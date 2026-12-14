@@ -6,6 +6,8 @@ import { Badge, Button, Card, ErrorState, Skeleton, TextInput, useToast } from '
 import { api, ApiError, type Money } from '@/lib/api';
 import { cn, inr } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
+import { FunnelTab, HEALTH_BADGE, type GroupHealth } from '@/components/admin/FunnelTab';
+import { OutreachTab } from '@/components/admin/OutreachTab';
 
 interface Indicator { key: string; label: string; value: number | null; unit: string; detail: string }
 interface Scoreboard {
@@ -24,7 +26,7 @@ interface Scoreboard {
 interface GroupRow {
   id: string; name: string; createdAt: string; excluded: boolean; creator: string | null; invited: number; joined: number; onboarded: number;
   activeMembers: number; expenses: number; expenseDays: number; repeat: boolean; owedOver7Days: Money; settledWithin7Days: Money;
-  settlementRate: number | null; stillOutstanding: Money;
+  settlementRate: number | null; stillOutstanding: Money; health: GroupHealth; lastActivityAt: string | null;
 }
 interface SmsAllowance { textsAreSent: boolean; day: string; timeZone: string; used: number; dailyLimit: number; extraToday: number; limit: number; remaining: number }
 interface UserRow { id: string; name: string | null; mobile: string; createdAt: string; excluded: boolean; groups: number; groupsCreated: number }
@@ -111,20 +113,24 @@ function GroupsTab() {
         <a href="/api/v1/admin/export/groups.csv" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-700"><Download className="size-4" /> CSV for Google Sheets</a>
       </div>
       <Card className="overflow-x-auto">
-        <table className="w-full min-w-[900px] text-sm">
+        <table className="w-full min-w-[1000px] text-sm">
           <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
             <tr>
-              {['Group', 'Created', 'Invited', 'Joined', 'Active', 'Expenses', 'Days', 'Owed (7+ days)', 'Settled ≤7 days', 'Rate', 'Outstanding', 'Test group'].map((h) => (
+              {['Group', 'Created', 'Health', 'Invited', 'Joined', 'Active', 'Expenses', 'Days', 'Owed (7+ days)', 'Settled ≤7 days', 'Rate', 'Outstanding', 'Test group'].map((h) => (
                 <th key={h} className="px-3 py-2.5 font-medium">{h}</th>
               ))}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {q.data.items.length === 0 && <tr><td colSpan={12} className="px-3 py-8 text-center text-slate-500">No groups yet.</td></tr>}
+            {q.data.items.length === 0 && <tr><td colSpan={13} className="px-3 py-8 text-center text-slate-500">No groups yet.</td></tr>}
             {q.data.items.map((g) => (
               <tr key={g.id} className={cn(g.excluded && 'bg-slate-50 text-slate-400')}>
                 <td className="px-3 py-2.5"><p className="font-medium">{g.name}</p><p className="text-xs text-slate-500">by {g.creator ?? '—'}</p></td>
                 <td className="px-3 py-2.5 tabular-nums">{day(g.createdAt)}</td>
+                <td className="px-3 py-2.5">
+                  <Badge tone={HEALTH_BADGE[g.health].tone}>{HEALTH_BADGE[g.health].label}</Badge>
+                  {g.lastActivityAt && <p className="mt-0.5 text-xs text-slate-500">last {day(g.lastActivityAt)}</p>}
+                </td>
                 <td className="px-3 py-2.5 tabular-nums">{g.invited}</td>
                 <td className="px-3 py-2.5 tabular-nums">{g.joined}</td>
                 <td className="px-3 py-2.5 tabular-nums">{g.activeMembers}{g.activeMembers >= 2 && <Badge tone="green" className="ml-1">2+</Badge>}</td>
@@ -257,7 +263,9 @@ function TextsTab() {
 
 const TABS = [
   { key: 'scoreboard', label: 'Scoreboard' },
+  { key: 'funnel', label: 'Funnel' },
   { key: 'groups', label: 'Groups' },
+  { key: 'outreach', label: 'Outreach' },
   { key: 'accounts', label: 'Accounts' },
   { key: 'texts', label: 'Sign-in texts' },
 ] as const;
@@ -284,14 +292,14 @@ export default function AdminPage() {
         </div>
         <Button variant="ghost" size="sm" icon={<LogOut className="size-4" />} onClick={async () => { await api.post('/admin/logout').catch(() => undefined); router.replace('/admin/login'); }}>Sign out</Button>
       </header>
-      <nav className="flex gap-1 rounded-full bg-slate-100 p-1" role="tablist">
+      <nav className="flex gap-1 overflow-x-auto rounded-full bg-slate-100 p-1" role="tablist">
         {TABS.map((t) => (
-          <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={cn('flex-1 rounded-full px-4 py-2 text-sm font-semibold', tab === t.key ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600')}>
+          <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={cn('flex-1 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold', tab === t.key ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600')}>
             {t.label}
           </button>
         ))}
       </nav>
-      {tab === 'scoreboard' ? <ScoreboardTab /> : tab === 'groups' ? <GroupsTab /> : tab === 'accounts' ? <AccountsTab /> : <TextsTab />}
+      {tab === 'scoreboard' ? <ScoreboardTab /> : tab === 'funnel' ? <FunnelTab /> : tab === 'groups' ? <GroupsTab /> : tab === 'outreach' ? <OutreachTab /> : tab === 'accounts' ? <AccountsTab /> : <TextsTab />}
     </div>
   );
 }

@@ -141,10 +141,11 @@ model Group {
   createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  createdBy   User          @relation(fields: [createdById], references: [id])
+  createdBy   User            @relation(fields: [createdById], references: [id])
   members     GroupMember[]
   expenses    Expense[]
   invitations Invitation[]
+  outreach    OutreachEntry[]
 
   @@map("groups")
 }
@@ -176,15 +177,17 @@ model GroupMember {
 }
 
 model Invitation {
-  id          String    @id @default(uuid()) @db.Uuid
-  groupId     String    @map("group_id") @db.Uuid
-  memberId    String    @map("member_id") @db.Uuid
-  tokenHash   String    @unique @map("token_hash") @db.VarChar(128)
-  createdById String    @map("created_by") @db.Uuid
-  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(3)
-  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(3)
-  acceptedAt  DateTime? @map("accepted_at") @db.Timestamptz(3)
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  id            String    @id @default(uuid()) @db.Uuid
+  groupId       String    @map("group_id") @db.Uuid
+  memberId      String    @map("member_id") @db.Uuid
+  tokenHash     String    @unique @map("token_hash") @db.VarChar(128)
+  createdById   String    @map("created_by") @db.Uuid
+  expiresAt     DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt     DateTime? @map("revoked_at") @db.Timestamptz(3)
+  acceptedAt    DateTime? @map("accepted_at") @db.Timestamptz(3)
+  /// When the link was first opened (for the drop-off funnel). Nothing about who opened it is stored.
+  firstOpenedAt DateTime? @map("first_opened_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
   group  Group       @relation(fields: [groupId], references: [id])
   member GroupMember @relation(fields: [memberId], references: [id])
@@ -395,4 +398,39 @@ model SmsAllowanceDay {
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("sms_allowance_days")
+}
+
+/// Acquisition log kept by the admin: friend groups approached outside the app, optionally linked
+/// to the Evenly group they created. No phone numbers are stored here.
+model OutreachEntry {
+  id           String   @id @default(uuid()) @db.Uuid
+  label        String   @db.VarChar(120)
+  contactName  String?  @map("contact_name") @db.VarChar(80)
+  channel      String   @db.VarChar(30)
+  approachedOn DateTime @map("approached_on") @db.Date
+  status       String   @default("APPROACHED") @db.VarChar(20)
+  groupId      String?  @map("group_id") @db.Uuid
+  notes        String?  @db.VarChar(2000)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  group    Group?         @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  feedback FeedbackNote[]
+
+  @@map("outreach_entries")
+}
+
+/// Structured feedback from one person in an approached group.
+model FeedbackNote {
+  id         String   @id @default(uuid()) @db.Uuid
+  outreachId String   @map("outreach_id") @db.Uuid
+  person     String   @db.VarChar(80)
+  heardOn    DateTime @map("heard_on") @db.Date
+  notes      String   @db.VarChar(4000)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  outreach OutreachEntry @relation(fields: [outreachId], references: [id], onDelete: Cascade)
+
+  @@index([outreachId])
+  @@map("feedback_notes")
 }
