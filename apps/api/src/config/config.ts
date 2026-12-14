@@ -57,6 +57,8 @@ const schema = z
     VAPID_PRIVATE_KEY: z.string().optional(),
     /** Contact for push services: an https URL or mailto:. Defaults to FRONTEND_BASE_URL when that is https. */
     VAPID_SUBJECT: z.string().optional(),
+    /** Password for the admin dashboard (/admin). Unset: the dashboard is turned off. */
+    ADMIN_PASSWORD: z.string().min(12, 'ADMIN_PASSWORD must be at least 12 characters').optional(),
     REMINDER_TIMEZONE: z.string().default('Asia/Kolkata'),
     REMINDER_LOCAL_HOUR: z.coerce.number().int().min(0).max(23).default(10),
     WORKER_INTERVAL_MS: z.coerce.number().int().min(1000).default(60_000),

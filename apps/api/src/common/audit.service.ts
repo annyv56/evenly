@@ -15,7 +15,10 @@ export type AuditAction =
   | 'MEMBERSHIP_CHANGED'
   | 'GROUP_CREATED'
   | 'GROUP_UPDATED'
-  | 'RECEIPT_EXTRACTED';
+  | 'RECEIPT_EXTRACTED'
+  | 'ADMIN_LOGIN_SUCCEEDED'
+  | 'ADMIN_LOGIN_FAILED'
+  | 'METRICS_EXCLUSION_CHANGED';
 
 /** Append-only audit trail (UPDATE/DELETE are blocked by a DB trigger). Always written inside the business transaction. */
 @Injectable()

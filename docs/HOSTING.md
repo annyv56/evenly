@@ -64,6 +64,14 @@ To avoid this, create a free monitor at an uptime service such as UptimeRobot or
 
 One service awake all month fits within Render's free monthly hours.
 
+## Admin dashboard
+
+On Render, open `evenly-api` → **Environment**, add `ADMIN_PASSWORD` with a long password of your own (at least 12 characters), and save. Then open `https://<your-vercel-address>/admin`.
+
+- **Scoreboard:** the three capstone numbers, how each is measured, leading indicators and guardrails. **CSV** downloads it.
+- **Groups:** the acquisition log, one row per group, with **CSV for Google Sheets**. Tick **Test group** for dummy groups.
+- **Accounts:** tick your own and test accounts so they don't count.
+
 ## Phone notifications (already on)
 
 Nothing to set up: push notifications are free and use keys derived from `APP_SECRET`. Each person turns them on for their own phone in **Profile → Phone notifications** (or from the card on the Alerts page), and can send themselves a test notification there.

@@ -30,6 +30,9 @@ import { GeminiReceiptExtractor } from './receipts/gemini-receipt-extractor.ts';
 import { ReceiptsController } from './receipts/receipts.controller.ts';
 import { ReceiptsService } from './receipts/receipts.service.ts';
 import { PushController } from './push/push.controller.ts';
+import { AdminController } from './admin/admin.controller.ts';
+import { AdminAuthService } from './admin/admin-auth.ts';
+import { MetricsService } from './admin/metrics.service.ts';
 import { PushService } from './push/push.service.ts';
 import { PUSH_TRANSPORT, WebPushTransport, type PushTransport } from './push/push-transport.ts';
 import { resolveVapid } from './push/vapid.ts';
@@ -76,6 +79,7 @@ export class AppModule {
         NotificationsController,
         ReceiptsController,
         PushController,
+        AdminController,
       ],
       providers: [
         {
@@ -96,6 +100,8 @@ export class AppModule {
         ExpensesService,
         BalancesService,
         PaymentsService,
+        AdminAuthService,
+        MetricsService,
       ],
     };
   }

@@ -82,6 +82,8 @@ model User {
   email            String?     @db.VarChar(254)
   upiId            String?     @map("upi_id") @db.VarChar(256)
   accountType      AccountType @default(GUEST) @map("account_type")
+  /// Own/test accounts, marked by the admin: left out of the scoreboard.
+  metricsExcluded  Boolean     @default(false) @map("metrics_excluded")
   createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -128,12 +130,14 @@ model Session {
 }
 
 model Group {
-  id          String      @id @default(uuid()) @db.Uuid
-  name        String      @db.VarChar(60)
-  createdById String      @map("created_by") @db.Uuid
-  status      GroupStatus @default(ACTIVE)
-  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id              String      @id @default(uuid()) @db.Uuid
+  name            String      @db.VarChar(60)
+  createdById     String      @map("created_by") @db.Uuid
+  status          GroupStatus @default(ACTIVE)
+  /// Dummy/test groups, marked by the admin: left out of the scoreboard.
+  metricsExcluded Boolean     @default(false) @map("metrics_excluded")
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   createdBy   User          @relation(fields: [createdById], references: [id])
   members     GroupMember[]
