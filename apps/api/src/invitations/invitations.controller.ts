@@ -4,7 +4,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import type { User } from '../generated/prisma/client.ts';
 import { CurrentUser, Public } from '../auth/auth.guard.ts';
-import { codeSchema, mobileSchema } from '../auth/schemas.ts';
+import { mobileSchema, otpProofSchema } from '../auth/schemas.ts';
 import { SessionService } from '../auth/session.service.ts';
 import { ZodPipe } from '../common/zod.pipe.ts';
 import { userView } from '../users/user.view.ts';
@@ -12,7 +12,7 @@ import { InvitationsService } from './invitations.service.ts';
 
 const createSchema = z.object({ memberId: z.string().uuid() });
 const verifySchema = z.object({ mobile: mobileSchema });
-const acceptSchema = z.object({ mobile: mobileSchema, code: codeSchema });
+const acceptSchema = z.object({ mobile: mobileSchema, ...otpProofSchema }).refine((v) => !!v.code !== !!v.firebaseIdToken, { message: 'Enter the 6-digit code' });
 
 @Controller()
 export class InvitationsController {
@@ -43,7 +43,7 @@ export class InvitationsController {
   @Post('invitations/:token/accept')
   @HttpCode(200)
   async accept(@Param('token') token: string, @Body(new ZodPipe(acceptSchema)) body: z.infer<typeof acceptSchema>, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    const { user, groupId } = await this.invitations.accept(token, body.mobile, body.code);
+    const { user, groupId } = await this.invitations.accept(token, body.mobile, { code: body.code, firebaseIdToken: body.firebaseIdToken });
     this.sessions.setCookie(res, await this.sessions.create(user.id, req.headers['user-agent']));
     return { user: userView(user), groupId };
   }

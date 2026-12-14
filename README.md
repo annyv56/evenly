@@ -124,7 +124,7 @@ More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). To put the app o
 
 ## Known limitations
 
-- **No SMS yet: demo mode.** Without an SMS provider, deploy with `OTP_PROVIDER=screen`, `NOTIFICATION_PROVIDER=inapp` and `DEMO_MODE=true`. The sign-in code is then shown on screen, and reminders appear in the in-app inbox and as phone notifications for people who turned them on. This means **sign-in does not prove someone owns the number**: anyone who types a member's number (or has a guest's invite link and number) can sign in as them. Fine for a demo with test data; plug in a DLT-registered SMS provider before real users (see [DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+- **No SMS yet: demo mode.** Without an SMS provider, deploy with `OTP_PROVIDER=screen`, `NOTIFICATION_PROVIDER=inapp` and `DEMO_MODE=true`. The sign-in code is then shown on screen, and reminders appear in the in-app inbox and as phone notifications for people who turned them on. This means **sign-in does not prove someone owns the number**: anyone who types a member's number (or has a guest's invite link and number) can sign in as them. Fine for a demo with test data; switch to real SMS codes before real users. `OTP_PROVIDER=firebase` uses Firebase Phone Auth and is capped at 10 texts a day by default (see [HOSTING.md](docs/HOSTING.md#real-sms-sign-in-firebase)); for more, plug in a DLT-registered SMS provider (see [DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 - **Reminders are sent per share.** Someone who owes several people in one group can receive more than one reminder on the same day.
 - **Only the group creator** can add or remove members.
 - **The in-memory request throttle is per instance.** OTP and receipt-scan limits are stored in Postgres and hold across instances.

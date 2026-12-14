@@ -47,6 +47,16 @@ services:
         value: inapp
       - key: DEMO_MODE
         value: "true"
+      # Real SMS codes with Firebase Phone Auth: set OTP_PROVIDER=firebase in the dashboard and fill these
+      # in (Firebase console > Project settings > Your apps). See docs/HOSTING.md, "Real SMS sign-in".
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_API_KEY
+        sync: false
+      - key: FIREBASE_APP_ID
+        sync: false
+      - key: FIREBASE_DAILY_SMS_LIMIT
+        value: "10"
       - key: RUN_WORKER_IN_API
         value: "true"
       - key: REMINDER_TIMEZONE

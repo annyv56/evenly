@@ -121,11 +121,11 @@ export class InvitationsService {
   }
 
   /** Step 2: OTP to the intended number, then the membership is bound to this verified identity. */
-  async accept(token: string, mobile: string, code: string) {
+  async accept(token: string, mobile: string, proof: { code?: string; firebaseIdToken?: string }) {
     const { inv, inviter, state } = await this.load(token);
     this.assertUsable(state, inviter.name ?? 'the person who invited you');
     if (inv.member.mobileNumber !== mobile) throw Errors.forbidden('PHONE_MISMATCH', 'This invitation was sent to a different number.');
-    await this.otp.verify({ mobile, code, purpose: 'INVITATION', invitationId: inv.id });
+    await this.otp.verify({ mobile, ...proof, purpose: 'INVITATION', invitationId: inv.id });
 
     const now = this.clock.now();
     const user = await this.prisma.tx(async (tx) => {

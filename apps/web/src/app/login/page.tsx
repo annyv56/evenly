@@ -21,8 +21,8 @@ function Login() {
       <p className="mb-8 mt-2 text-slate-600">Use your mobile number. No password needed.</p>
       <PhoneOtpForm
         send={loginApi.send}
-        verify={async (mobile, code) => {
-          const r = await api.post<{ user: User }>('/auth/verify-otp', { mobile, code });
+        verify={async (mobile, proof) => {
+          const r = await api.post<{ user: User }>('/auth/verify-otp', { mobile, ...proof });
           setUser(r.user);
           router.replace(r.user.profileComplete ? next : `/onboarding?next=${encodeURIComponent(next)}`);
         }}

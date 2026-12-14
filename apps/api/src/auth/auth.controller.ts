@@ -37,7 +37,7 @@ export class AuthController {
   @Post('verify-otp')
   @HttpCode(200)
   async verifyOtp(@Body(new ZodPipe(verifyOtpSchema)) body: z.infer<typeof verifyOtpSchema>, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    await this.otp.verify({ mobile: body.mobile, code: body.code, purpose: 'LOGIN' });
+    await this.otp.verify({ mobile: body.mobile, code: body.code, firebaseIdToken: body.firebaseIdToken, purpose: 'LOGIN' });
     const now = this.clock.now();
     // One identity per verified number: upsert by unique mobile_number.
     const user = await this.prisma.user.upsert({

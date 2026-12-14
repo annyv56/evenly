@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { Logo } from '@/components/layout/Logo';
-import { PhoneOtpForm } from '@/components/features/PhoneOtpForm';
+import { PhoneOtpForm, type SendResult } from '@/components/features/PhoneOtpForm';
 import { Button, Card, ErrorState, Spinner } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -74,9 +74,9 @@ export default function InvitePage() {
         <div className="mt-8">
           <PhoneOtpForm
             mobileHint="Use the number this invitation was sent to."
-            send={(mobile) => api.post(`/invitations/${token}/verify`, { mobile })}
-            verify={async (mobile, code) => {
-              const r = await api.post<{ user: User; groupId: string }>(`/invitations/${token}/accept`, { mobile, code });
+            send={(mobile) => api.post<SendResult>(`/invitations/${token}/verify`, { mobile })}
+            verify={async (mobile, proof) => {
+              const r = await api.post<{ user: User; groupId: string }>(`/invitations/${token}/accept`, { mobile, ...proof });
               setUser(r.user);
               router.replace(`/groups/${r.groupId}/balance?welcome=1`);
             }}

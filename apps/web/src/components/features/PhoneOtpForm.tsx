@@ -1,13 +1,25 @@
 'use client';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import type { ConfirmationResult } from 'firebase/auth';
 import { Smartphone } from 'lucide-react';
-import { api, ApiError } from '@/lib/api';
+import { normalizeIndianMobile } from '@evenly/core';
+import { api } from '@/lib/api';
+import { clearFirebaseCheck, confirmFirebaseCode, sendFirebaseCode, type FirebaseWebConfig } from '@/lib/firebase-phone';
 import { Button, Field, FormError, OtpInput, TextInput } from '@/components/ui';
 
+export interface SendResult {
+  expiresInSeconds: number;
+  /** code: our server made a code (shown on screen in demo/dev). firebase: the browser asks Firebase to text it. */
+  provider?: 'code' | 'firebase';
+  displayCode?: string;
+  firebase?: FirebaseWebConfig;
+}
+export type OtpProof = { code: string } | { firebaseIdToken: string };
+
 interface Props {
-  /** Sends the OTP. Returns displayCode when codes are shown on screen (demo or local development). */
-  send: (mobile: string) => Promise<{ expiresInSeconds: number; displayCode?: string }>;
-  verify: (mobile: string, code: string) => Promise<void>;
+  /** Asks our server to start a verification (applies rate limits and the daily text allowance). */
+  send: (mobile: string) => Promise<SendResult>;
+  verify: (mobile: string, proof: OtpProof) => Promise<void>;
   submitLabel?: string;
   mobileHint?: string;
 }
@@ -21,6 +33,8 @@ export function PhoneOtpForm({ send, verify, submitLabel = 'Verify', mobileHint 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
+  const firebase = useRef<{ config: FirebaseWebConfig; confirmation: ConfirmationResult } | null>(null);
+  useEffect(() => () => clearFirebaseCheck(), []);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -33,12 +47,18 @@ export function PhoneOtpForm({ send, verify, submitLabel = 'Verify', mobileHint 
     setError(null);
     try {
       const r = await send(mobile);
+      firebase.current = null;
+      if (r.provider === 'firebase' && r.firebase) {
+        const e164 = normalizeIndianMobile(mobile);
+        if (!e164) throw new Error('Enter a valid 10-digit Indian mobile number.');
+        firebase.current = { config: r.firebase, confirmation: await sendFirebaseCode(r.firebase, e164, 'firebase-check') };
+      }
       setDisplayCode(r.displayCode ?? null);
       setStep('code');
       setCode('');
       setCooldown(30);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Something went wrong.');
+      setError(e instanceof Error ? e.message : 'Something went wrong.');
     } finally {
       setBusy(false);
     }
@@ -51,9 +71,10 @@ export function PhoneOtpForm({ send, verify, submitLabel = 'Verify', mobileHint 
     setBusy(true);
     setError(null);
     try {
-      await verify(mobile, code);
+      const fb = firebase.current;
+      await verify(mobile, fb ? { firebaseIdToken: await confirmFirebaseCode(fb.config, fb.confirmation, code) } : { code });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Something went wrong.');
+      setError(err instanceof Error ? err.message : 'Something went wrong.');
       setBusy(false);
     }
   };
@@ -89,6 +110,8 @@ export function PhoneOtpForm({ send, verify, submitLabel = 'Verify', mobileHint 
         </>
       )}
       <FormError message={error} />
+      {/* Firebase's invisible bot check attaches here when codes are sent by text. */}
+      <div id="firebase-check" />
       <Button type="submit" block size="lg" disabled={busy} icon={step === 'mobile' ? <Smartphone className="size-5" /> : undefined}>
         {busy ? 'Please wait…' : step === 'mobile' ? 'Send code' : submitLabel}
       </Button>
@@ -97,5 +120,5 @@ export function PhoneOtpForm({ send, verify, submitLabel = 'Verify', mobileHint 
 }
 
 export const loginApi = {
-  send: (mobile: string) => api.post<{ expiresInSeconds: number; displayCode?: string }>('/auth/send-otp', { mobile }),
+  send: (mobile: string) => api.post<SendResult>('/auth/send-otp', { mobile }),
 };

@@ -81,6 +81,26 @@ Nothing to set up: push notifications are free and use keys derived from `APP_SE
 
 Reminders and payment updates arrive while the Render service is awake, so the keep-awake monitor in step 4 also keeps notifications on time.
 
+## Real SMS sign-in (Firebase)
+
+Firebase Phone Auth texts real sign-in codes. Evenly caps it at 10 texts a day (India time) to stay within the free allowance; after that, new sign-ins see "Today's sign-in texts have run out" until midnight. People already signed in are not affected.
+
+1. Go to console.firebase.google.com → **Add project** (Analytics not needed).
+2. **Build → Authentication → Get started → Sign-in method → Phone → Enable → Save.** Firebase may ask you to upgrade to the pay-as-you-go **Blaze** plan before it sends texts. If it does, set a budget alert of ₹100 in Google Cloud Billing; the 10-a-day cap keeps you within the free allowance.
+3. **Authentication → Settings:**
+   - **Authorized domains:** add your Vercel address (for example `evenly-xyz.vercel.app`, without `https://`).
+   - **SMS region policy:** choose Allow and select India only, which blocks SMS fraud to other countries.
+4. **Optional, for demos:** under Sign-in method → Phone → **Phone numbers for testing**, add numbers with fixed codes. They send no text and don't use the daily allowance.
+5. **Project settings (gear) → General → Your apps → Web (`</>`):** register an app named Evenly (no Hosting). Copy `apiKey`, `projectId` and `appId` from the config shown.
+6. On Render, open `evenly-api` → **Environment** and set:
+   - `OTP_PROVIDER` = `firebase`
+   - `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_APP_ID` = the values from step 5
+   - delete `DEMO_MODE`, or leave it; it's ignored with Firebase.
+
+   Save, and Render redeploys. Nothing changes on Vercel.
+
+On the sign-in screen people type their number and tap **Send code**. Firebase checks for bots invisibly, the text arrives, and they type the code as before. Invitations work the same way. The Firebase API key is a public identifier that browsers need, not a secret. Abuse is limited by the authorized domains, the region policy and Evenly's own limits.
+
 ## 5. Try it
 
 1. Open your Vercel address on your phone and sign up; the code appears on screen.
@@ -93,7 +113,7 @@ Every push to `main` on GitHub redeploys both Render and Vercel automatically. D
 
 ## Moving beyond the demo
 
-When you have an SMS provider (with DLT registration in India):
+For real SMS sign-in at small scale, use Firebase (above). For more than 10 sign-ins a day, or SMS reminders, use an SMS provider (with DLT registration in India):
 - Change `OTP_PROVIDER` and `NOTIFICATION_PROVIDER` on Render.
 - Remove `DEMO_MODE`.
 

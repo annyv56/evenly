@@ -40,7 +40,17 @@ const schema = z
      * screen: shows the code in the app instead of texting it. No SMS needed, but it does NOT prove the
      *   person owns the number, so it is only allowed in production together with DEMO_MODE=true.
      */
-    OTP_PROVIDER: z.enum(['dev', 'screen']).default('dev'),
+    OTP_PROVIDER: z.enum(['dev', 'screen', 'firebase']).default('dev'),
+    /**
+     * firebase: Firebase Phone Auth texts the code and checks it on the phone; the API accepts Firebase's
+     * signed proof (ID token) that the number was verified. The web config values below are public.
+     */
+    FIREBASE_PROJECT_ID: z.string().regex(/^[a-z0-9-]{4,40}$/, 'FIREBASE_PROJECT_ID looks wrong (e.g. evenly-12345)').optional(),
+    FIREBASE_API_KEY: z.string().min(10).optional(),
+    FIREBASE_AUTH_DOMAIN: z.string().optional(),
+    FIREBASE_APP_ID: z.string().optional(),
+    /** Texts allowed per day (local time zone), to stay inside Firebase's free allowance. */
+    FIREBASE_DAILY_SMS_LIMIT: z.coerce.number().int().min(1).default(10),
     /** Dev only: return the OTP in the API response so local/e2e flows work without SMS. */
     EXPOSE_DEV_OTP: bool,
     /** dev: logs external messages. inapp: reminders and updates go to the in-app inbox only (no SMS). */
@@ -73,6 +83,9 @@ const schema = z
     AI_FALLBACK_MODEL: z.string().default('gemini-3.5-flash-lite'),
   })
   .superRefine((c, ctx) => {
+    if (c.OTP_PROVIDER === 'firebase' && (!c.FIREBASE_PROJECT_ID || !c.FIREBASE_API_KEY)) {
+      ctx.addIssue({ code: 'custom', message: 'OTP_PROVIDER=firebase needs FIREBASE_PROJECT_ID and FIREBASE_API_KEY (Firebase console > Project settings > Your apps).' });
+    }
     if (c.NODE_ENV === 'production') {
       if (c.OTP_PROVIDER === 'dev') ctx.addIssue({ code: 'custom', message: 'The dev OTP provider cannot run in production. Use a real SMS provider, or OTP_PROVIDER=screen with DEMO_MODE=true.' });
       if (c.OTP_PROVIDER === 'screen' && !c.DEMO_MODE) ctx.addIssue({ code: 'custom', message: 'OTP_PROVIDER=screen does not verify phone ownership; set DEMO_MODE=true to confirm this is a demo deployment.' });

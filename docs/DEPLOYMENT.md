@@ -17,6 +17,8 @@ Only the web app needs to be public. Set `API_INTERNAL_URL` on the web app to th
 
    **Demo deployment, no SMS (free).** Set `OTP_PROVIDER=screen`, `NOTIFICATION_PROVIDER=inapp` and `DEMO_MODE=true`. Codes are shown on screen, and reminders and updates go only to the in-app inbox. All other rules still apply: OTP expiry and limits, invitations tied to a number, creditor-only confirmation. But phone ownership is not verified, so use test data only.
 
+   **Real SMS codes, small scale (free tier): Firebase Phone Auth.** Set `OTP_PROVIDER=firebase`, `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY` (optionally `FIREBASE_APP_ID`, `FIREBASE_AUTH_DOMAIN`) and `NOTIFICATION_PROVIDER=inapp`; `DEMO_MODE` is not needed. The browser asks Firebase to text the code and checks it; the API then verifies Firebase's signed ID token (issuer, audience, signature, `phone` sign-in, signed in within the last 10 minutes) and that its number matches the number being signed in. Evenly's own limits still apply, plus `FIREBASE_DAILY_SMS_LIMIT` (default 10 per India-time day) so the free quota is never exceeded. Setup steps are in [HOSTING.md](HOSTING.md#real-sms-sign-in-firebase). Reminders still go to the in-app inbox and phone notifications, not SMS.
+
    **Real users: an SMS/WhatsApp provider.**
    - Implement the `OtpProvider` interface (`apps/api/src/auth/otp.provider.ts`) and the `NotificationSender` interface (`apps/api/src/notifications/sender.ts`) for your provider, for example MSG91, Gupshup or Twilio.
    - Add each one as a new enum value in `config.ts`.
@@ -50,9 +52,10 @@ DATABASE_URL=postgresql://…?sslmode=require
 APP_SECRET=…
 FRONTEND_BASE_URL=https://evenly.example     # used in invitation links
 CORS_ORIGINS=https://evenly.example
-OTP_PROVIDER=<your provider>        # or: screen   (demo)
+OTP_PROVIDER=<your provider>        # or: firebase (real SMS, small scale) | screen (demo)
 NOTIFICATION_PROVIDER=<your provider>  # or: inapp  (demo)
 # DEMO_MODE=true                     # required with OTP_PROVIDER=screen
+# FIREBASE_PROJECT_ID / FIREBASE_API_KEY / FIREBASE_APP_ID / FIREBASE_DAILY_SMS_LIMIT=10   # with firebase
 REMINDER_TIMEZONE=Asia/Kolkata
 REMINDER_LOCAL_HOUR=10
 AI_PROVIDER=gemini|anthropic|none
