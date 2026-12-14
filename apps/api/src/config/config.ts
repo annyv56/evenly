@@ -73,6 +73,8 @@ const schema = z
     /** Contact for push services: an https URL or mailto:. Defaults to FRONTEND_BASE_URL when that is https. */
     VAPID_SUBJECT: z.string().optional(),
     /** Password for the admin dashboard (/admin). Unset: the dashboard is turned off. */
+    /** Show the "Sign-in texts" tab in the admin dashboard (default: shown). The daily limit applies either way. */
+    ADMIN_SMS_TAB: z.enum(['true', 'false', '1', '0']).optional().transform((v) => v === undefined || v === 'true' || v === '1'),
     ADMIN_PASSWORD: z.string().min(12, 'ADMIN_PASSWORD must be at least 12 characters').optional(),
     REMINDER_TIMEZONE: z.string().default('Asia/Kolkata'),
     REMINDER_LOCAL_HOUR: z.coerce.number().int().min(0).max(23).default(10),

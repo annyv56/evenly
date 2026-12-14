@@ -73,7 +73,7 @@ On Render, open `evenly-api` → **Environment**, add `ADMIN_PASSWORD` with a lo
 - **Groups:** one row per group with its health and last activity, and **CSV for Google Sheets**. Tick **Test group** for dummy groups.
 - **Outreach:** the acquisition log. Add every friend group you approach (including those who say no), link it to their Evenly group once they sign up, and the log fills in signed up / more than one active member / settled within 7 days from real usage. Add **feedback notes** per person; the brief asks for 3+ groups with more than one person each. **Acquisition log CSV** and **Feedback CSV** download them. Names only: phone numbers are refused here.
 - **Accounts:** tick your own and test accounts so they don't count.
-- **Sign-in texts:** texts used today against the daily limit. **+5 / +10 / +20 today** allows extra texts for the rest of the day only; the next day starts back at the standing limit. **Back to 10** takes today's extra away.
+- **Sign-in texts:** texts used today against the daily limit. **+5 / +10 / +20 today** allows extra texts for the rest of the day only; the next day starts back at the standing limit. **Back to 10** takes today's extra away. **Texts sent outside the counter today** records texts Firebase sent that Evenly didn't count (such as console tests); they count as used. To hide this tab, set `ADMIN_SMS_TAB=false` on Render; the daily limit still applies.
 
 ## Phone notifications (already on)
 

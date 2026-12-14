@@ -15,7 +15,10 @@ export interface SmsAllowance {
   /** Today's date in the reminder time zone (India time), YYYY-MM-DD. Resets at local midnight. */
   day: string;
   timeZone: string;
+  /** Texts counted today, including any recorded as sent outside the counter. */
   used: number;
+  /** Texts sent today that Evenly didn't record itself (e.g. earlier tests), entered by the admin. */
+  sentOutside: number;
   /** Standing limit from FIREBASE_DAILY_SMS_LIMIT. */
   dailyLimit: number;
   /** Extra texts the admin allowed for today only. */
@@ -39,21 +42,32 @@ export class SmsAllowanceService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
+  /** ADMIN_SMS_TAB: whether the admin can see and change the allowance. The limit itself always applies. */
+  get tabShown() {
+    return this.config.ADMIN_SMS_TAB;
+  }
+
+  assertTabShown() {
+    if (!this.tabShown) throw Errors.notFound('Page');
+  }
+
   get textsAreSent() {
     return this.config.OTP_PROVIDER === 'firebase';
   }
 
   private async read(db: Tx | PrismaService): Promise<SmsAllowance> {
     const tz = this.config.REMINDER_TIMEZONE;
-    const [r] = await db.$queryRaw<{ day: string; used: number; extra: number }[]>`
+    const [r] = await db.$queryRaw<{ day: string; used: number; extra: number; outside: number }[]>`
       WITH d AS (SELECT (${this.clock.now()}::timestamptz AT TIME ZONE ${tz})::date AS day)
       SELECT d.day::text AS day,
         (SELECT count(*)::int FROM otp_challenges WHERE texted AND created_at >= (d.day::timestamp AT TIME ZONE ${tz})) AS used,
-        COALESCE((SELECT s.extra FROM sms_allowance_days s WHERE s.day = d.day), 0)::int AS extra
+        COALESCE((SELECT s.extra FROM sms_allowance_days s WHERE s.day = d.day), 0)::int AS extra,
+        COALESCE((SELECT s.sent_outside FROM sms_allowance_days s WHERE s.day = d.day), 0)::int AS outside
       FROM d`;
     const dailyLimit = this.config.FIREBASE_DAILY_SMS_LIMIT;
     const limit = dailyLimit + r!.extra;
-    return { textsAreSent: this.textsAreSent, day: r!.day, timeZone: tz, used: r!.used, dailyLimit, extraToday: r!.extra, limit, remaining: Math.max(0, limit - r!.used) };
+    const used = r!.used + r!.outside;
+    return { textsAreSent: this.textsAreSent, day: r!.day, timeZone: tz, used, sentOutside: r!.outside, dailyLimit, extraToday: r!.extra, limit, remaining: Math.max(0, limit - used) };
   }
 
   status() {
@@ -86,11 +100,23 @@ export class SmsAllowanceService {
     });
   }
 
-  /** Back to the standing daily limit for the rest of today. */
+  /** Record how many texts were sent today without Evenly counting them; they then count as used. */
+  async setSentOutsideToday(count: number) {
+    return this.prisma.tx(async (tx) => {
+      const { day } = await this.read(tx);
+      await tx.$executeRaw`
+        INSERT INTO sms_allowance_days (day, sent_outside, updated_at) VALUES (${day}::date, ${count}::int, now())
+        ON CONFLICT (day) DO UPDATE SET sent_outside = ${count}::int, updated_at = now()`;
+      await this.audit.log(tx, { actorUserId: null, action: 'SMS_ALLOWANCE_CHANGED', entityType: 'sms_allowance', entityId: ADMIN_ENTITY, data: { day, sentOutside: count } });
+      return this.read(tx);
+    });
+  }
+
+  /** Back to the standing daily limit for the rest of today (texts recorded as sent outside stay counted). */
   async resetToday() {
     return this.prisma.tx(async (tx) => {
       const { day } = await this.read(tx);
-      await tx.$executeRaw`DELETE FROM sms_allowance_days WHERE day = ${day}::date`;
+      await tx.$executeRaw`UPDATE sms_allowance_days SET extra = 0, updated_at = now() WHERE day = ${day}::date`;
       await this.audit.log(tx, { actorUserId: null, action: 'SMS_ALLOWANCE_CHANGED', entityType: 'sms_allowance', entityId: ADMIN_ENTITY, data: { day, reset: true } });
       return this.read(tx);
     });

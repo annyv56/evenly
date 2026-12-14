@@ -15,6 +15,7 @@ import { SmsAllowanceService } from '../auth/sms-allowance.ts';
 const loginSchema = z.object({ password: z.string().min(1).max(200) });
 const excludeSchema = z.object({ excluded: z.boolean() });
 const allowMoreSchema = z.object({ count: z.number().int().min(1).max(100) });
+const sentOutsideSchema = z.object({ count: z.number().int().min(0).max(100) });
 
 /** Admin dashboard API. Not tied to a user account: @Public skips user sign-in, AdminGuard checks the admin cookie. */
 @Controller('admin')
@@ -55,7 +56,7 @@ export class AdminController {
   @Get('session')
   session(@Req() req: Request) {
     if (!this.auth.enabled) throw Errors.notFound('Page');
-    return { signedIn: this.auth.isValidSession(req.cookies?.[ADMIN_COOKIE]) };
+    return { signedIn: this.auth.isValidSession(req.cookies?.[ADMIN_COOKIE]), features: { smsTab: this.sms.tabShown } };
   }
 
   @Get('scoreboard')
@@ -150,6 +151,7 @@ export class AdminController {
   @Get('sms')
   @UseGuards(AdminGuard)
   smsStatus() {
+    this.sms.assertTabShown();
     return this.sms.status();
   }
 
@@ -158,6 +160,7 @@ export class AdminController {
   @HttpCode(200)
   @UseGuards(AdminGuard)
   allowMore(@Body(new ZodPipe(allowMoreSchema)) body: z.infer<typeof allowMoreSchema>) {
+    this.sms.assertTabShown();
     return this.sms.allowMoreToday(body.count);
   }
 
@@ -165,7 +168,17 @@ export class AdminController {
   @HttpCode(200)
   @UseGuards(AdminGuard)
   resetSms() {
+    this.sms.assertTabShown();
     return this.sms.resetToday();
+  }
+
+  /** Texts already sent today that Evenly didn't count (e.g. tests before the counter existed). */
+  @Post('sms/sent-outside')
+  @HttpCode(200)
+  @UseGuards(AdminGuard)
+  sentOutside(@Body(new ZodPipe(sentOutsideSchema)) body: z.infer<typeof sentOutsideSchema>) {
+    this.sms.assertTabShown();
+    return this.sms.setSentOutsideToday(body.count);
   }
 
   @Get('users')

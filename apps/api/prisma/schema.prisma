@@ -393,9 +393,11 @@ model PushSubscription {
 
 /// Extra sign-in texts the admin allowed for one day (India time), on top of FIREBASE_DAILY_SMS_LIMIT.
 model SmsAllowanceDay {
-  day       DateTime @id @db.Date
-  extra     Int      @default(0)
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  day         DateTime @id @db.Date
+  extra       Int      @default(0)
+  /// Texts sent that day that Evenly didn't record (e.g. tests before the counter existed); they count as used.
+  sentOutside Int      @default(0) @map("sent_outside")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("sms_allowance_days")
 }

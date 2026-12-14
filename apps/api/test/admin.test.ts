@@ -25,7 +25,7 @@ describe('admin login', () => {
     await ctx.http().get('/api/v1/admin/scoreboard').expect(401);
     expect((await ctx.http().post('/api/v1/admin/login').send({ password: 'nope' }).expect(400)).body.code).toBe('WRONG_PASSWORD');
     const a = await admin();
-    expect((await a.get('/api/v1/admin/session').expect(200)).body).toEqual({ signedIn: true });
+    expect((await a.get('/api/v1/admin/session').expect(200)).body).toMatchObject({ signedIn: true });
     await a.get('/api/v1/admin/scoreboard').expect(200);
 
     const forged = `${Date.parse('2027-01-01')}.${'0'.repeat(64)}`;

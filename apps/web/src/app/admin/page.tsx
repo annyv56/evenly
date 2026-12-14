@@ -28,7 +28,7 @@ interface GroupRow {
   activeMembers: number; expenses: number; expenseDays: number; repeat: boolean; owedOver7Days: Money; settledWithin7Days: Money;
   settlementRate: number | null; stillOutstanding: Money; health: GroupHealth; lastActivityAt: string | null;
 }
-interface SmsAllowance { textsAreSent: boolean; day: string; timeZone: string; used: number; dailyLimit: number; extraToday: number; limit: number; remaining: number }
+interface SmsAllowance { textsAreSent: boolean; day: string; timeZone: string; used: number; sentOutside: number; dailyLimit: number; extraToday: number; limit: number; remaining: number }
 interface UserRow { id: string; name: string | null; mobile: string; createdAt: string; excluded: boolean; groups: number; groupsCreated: number }
 
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
@@ -201,6 +201,23 @@ function AccountsTab() {
   );
 }
 
+function SentOutside({ current, busy, onSave }: { current: number; busy: boolean; onSave: (n: number) => void }) {
+  const [value, setValue] = useState(String(current));
+  useEffect(() => setValue(String(current)), [current]);
+  const n = Number(value);
+  const valid = /^\d{1,3}$/.test(value) && n <= 100;
+  return (
+    <Card className="p-5">
+      <h2 className="font-semibold">Texts sent outside the counter today</h2>
+      <p className="mt-1 text-sm text-slate-600">For texts Firebase sent today that Evenly didn&apos;t record, such as tests in the Firebase console. They count as used.</p>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <TextInput aria-label="Texts sent outside the counter today" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value.trim())} className="h-10 w-24" invalid={!valid} />
+        <Button size="sm" variant="outline" disabled={busy || !valid || n === current} onClick={() => onSave(n)}>Save</Button>
+      </div>
+    </Card>
+  );
+}
+
 function TextsTab() {
   const q = useApi<SmsAllowance>('/admin/sms');
   const toast = useToast();
@@ -242,9 +259,10 @@ function TextsTab() {
           <div className={cn('h-full rounded-full', out ? 'bg-owe-600' : 'bg-brand-500')} style={{ width: `${pct}%` }} />
         </div>
         <p className="mt-3 text-xs text-slate-500">
-          Standing limit {d.dailyLimit} a day{d.extraToday > 0 && <> + {d.extraToday} extra allowed for today</>}. Resets at midnight India time ({d.day}). Every texted code counts, including resends.
+          {d.sentOutside > 0 && <>Includes {d.sentOutside} sent outside the counter. </>}Standing limit {d.dailyLimit} a day{d.extraToday > 0 && <> + {d.extraToday} extra allowed for today</>}. Resets at midnight India time ({d.day}). Every texted code counts, including resends.
         </p>
       </Card>
+      <SentOutside current={d.sentOutside} busy={busy} onSave={(n) => change('/admin/sms/sent-outside', { count: n }, n === 1 ? '1 text counted as already sent' : `${n} texts counted as already sent`)} />
       <Card className="p-5">
         <h2 className="font-semibold">Allow more texts today</h2>
         <p className="mt-1 text-sm text-slate-600">Extra texts are for today only; tomorrow goes back to {d.dailyLimit}. Firebase bills each text beyond its free allowance.</p>
@@ -272,7 +290,9 @@ const TABS = [
 
 export default function AdminPage() {
   const router = useRouter();
-  const session = useApi<{ signedIn: boolean }>('/admin/session');
+  const session = useApi<{ signedIn: boolean; features?: { smsTab: boolean } }>('/admin/session');
+  // ADMIN_SMS_TAB on the API server shows or hides the Sign-in texts tab.
+  const tabs = TABS.filter((t) => t.key !== 'texts' || session.data?.features?.smsTab !== false);
   const [tab, setTab] = useState<(typeof TABS)[number]['key']>('scoreboard');
 
   useEffect(() => {
@@ -293,13 +313,13 @@ export default function AdminPage() {
         <Button variant="ghost" size="sm" icon={<LogOut className="size-4" />} onClick={async () => { await api.post('/admin/logout').catch(() => undefined); router.replace('/admin/login'); }}>Sign out</Button>
       </header>
       <nav className="flex gap-1 overflow-x-auto rounded-full bg-slate-100 p-1" role="tablist">
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={cn('flex-1 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold', tab === t.key ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600')}>
             {t.label}
           </button>
         ))}
       </nav>
-      {tab === 'scoreboard' ? <ScoreboardTab /> : tab === 'funnel' ? <FunnelTab /> : tab === 'groups' ? <GroupsTab /> : tab === 'outreach' ? <OutreachTab /> : tab === 'accounts' ? <AccountsTab /> : <TextsTab />}
+      {tab === 'scoreboard' ? <ScoreboardTab /> : tab === 'funnel' ? <FunnelTab /> : tab === 'groups' ? <GroupsTab /> : tab === 'outreach' ? <OutreachTab /> : tab === 'accounts' ? <AccountsTab /> : tabs.some((t) => t.key === 'texts') ? <TextsTab /> : null}
     </div>
   );
 }

@@ -55,6 +55,7 @@ CORS_ORIGINS=https://evenly.example
 OTP_PROVIDER=<your provider>        # or: firebase (real SMS, small scale) | screen (demo)
 NOTIFICATION_PROVIDER=<your provider>  # or: inapp  (demo)
 # DEMO_MODE=true                     # required with OTP_PROVIDER=screen
+# ADMIN_SMS_TAB=false                 # hide the Sign-in texts tab in /admin (limit still applies)
 # FIREBASE_PROJECT_ID / FIREBASE_API_KEY / FIREBASE_APP_ID / FIREBASE_DAILY_SMS_LIMIT=10   # with firebase
 REMINDER_TIMEZONE=Asia/Kolkata
 REMINDER_LOCAL_HOUR=10

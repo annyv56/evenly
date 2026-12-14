@@ -68,3 +68,5 @@ services:
       # Password for the admin dashboard at /admin (at least 12 characters). Leave empty to turn it off.
       - key: ADMIN_PASSWORD
         sync: false
+      # Optional: ADMIN_SMS_TAB=false hides the "Sign-in texts" tab in /admin (shown by default).
+      # Set it in the dashboard; the daily text limit applies either way.

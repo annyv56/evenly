@@ -7,7 +7,8 @@ import { PrismaService } from '../src/prisma/prisma.service.ts';
 import { configWith, phone, resetDb, type TestContext } from './helpers.ts';
 
 const PROJECT = 'evenly-test';
-const cfg = configWith({ OTP_PROVIDER: 'firebase', FIREBASE_PROJECT_ID: PROJECT, FIREBASE_API_KEY: 'AIzaTest-public-web-key', FIREBASE_DAILY_SMS_LIMIT: '4', EXPOSE_DEV_OTP: 'false', ADMIN_PASSWORD: 'correct-horse-battery' });
+const rawCfg = { OTP_PROVIDER: 'firebase', FIREBASE_PROJECT_ID: PROJECT, FIREBASE_API_KEY: 'AIzaTest-public-web-key', FIREBASE_DAILY_SMS_LIMIT: '4', EXPOSE_DEV_OTP: 'false', ADMIN_PASSWORD: 'correct-horse-battery' };
+const cfg = configWith(rawCfg);
 
 let ctx: TestContext;
 let googleKey: CryptoKey;
@@ -142,6 +143,40 @@ describe('sign-in with Firebase texts', () => {
     // Reset takes back today's extra.
     await admin.post('/api/v1/admin/sms/allow-more').send({ count: 10 }).expect(200);
     expect((await admin.post('/api/v1/admin/sms/reset').expect(200)).body).toMatchObject({ extraToday: 0, limit: 4 });
+  });
+
+  it('texts sent outside the counter count as used, and stay counted after "back to normal"', async () => {
+    const admin = request.agent(ctx.app.getHttpServer());
+    await admin.post('/api/v1/admin/login').send({ password: 'correct-horse-battery' }).expect(200);
+    expect((await admin.get('/api/v1/admin/session').expect(200)).body.features).toEqual({ smsTab: true });
+    await admin.post('/api/v1/admin/sms/sent-outside').send({ count: -1 }).expect(400);
+    expect((await admin.post('/api/v1/admin/sms/sent-outside').send({ count: 2 }).expect(200)).body).toMatchObject({ used: 2, sentOutside: 2, remaining: 2 });
+    await ctx.http().post('/api/v1/auth/send-otp').send({ mobile: phone() }).expect(200);
+    await ctx.http().post('/api/v1/auth/send-otp').send({ mobile: phone() }).expect(200);
+    await ctx.http().post('/api/v1/auth/send-otp').send({ mobile: phone() }).expect(429); // 2 earlier + 2 now = the limit of 4
+    await admin.post('/api/v1/admin/sms/allow-more').send({ count: 5 }).expect(200);
+    expect((await admin.post('/api/v1/admin/sms/reset').expect(200)).body).toMatchObject({ used: 4, sentOutside: 2, extraToday: 0, remaining: 0 });
+    // The next day starts from zero.
+    ctx.clock.set('2026-12-01T18:31:00Z');
+    await admin.post('/api/v1/admin/login').send({ password: 'correct-horse-battery' }).expect(200);
+    expect((await admin.get('/api/v1/admin/sms').expect(200)).body).toMatchObject({ used: 0, sentOutside: 0 });
+  });
+
+  it('ADMIN_SMS_TAB=false hides the tab but the daily limit still applies', async () => {
+    const hidden = await createApp(configWith({ ...rawCfg, ADMIN_SMS_TAB: 'false' }), ctx.clock);
+    await hidden.init();
+    try {
+      const admin = request.agent(hidden.getHttpServer());
+      await admin.post('/api/v1/admin/login').send({ password: 'correct-horse-battery' }).expect(200);
+      expect((await admin.get('/api/v1/admin/session').expect(200)).body.features).toEqual({ smsTab: false });
+      await admin.get('/api/v1/admin/sms').expect(404);
+      await admin.post('/api/v1/admin/sms/allow-more').send({ count: 5 }).expect(404);
+      await admin.post('/api/v1/admin/sms/sent-outside').send({ count: 1 }).expect(404);
+      for (let i = 0; i < 4; i++) await request(hidden.getHttpServer()).post('/api/v1/auth/send-otp').send({ mobile: phone() }).expect(200);
+      await request(hidden.getHttpServer()).post('/api/v1/auth/send-otp').send({ mobile: phone() }).expect(429);
+    } finally {
+      await hidden.close();
+    }
   });
 
   it('a guest joins from an invitation with a Firebase-verified number', async () => {
