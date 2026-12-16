@@ -4,21 +4,22 @@
 
 > Draft in the brief's format. Check every claim against your research and replace the bracketed evidence.
 
-**Friends in India who split outings over UPI** need shared money settled within days without anyone having to chase, **but currently** the person who paid has to do the maths, ask each friend, and keep track of who has paid, and most avoid asking. **This causes** small amounts to stay unpaid for weeks, the same person to keep paying and chasing, and quiet resentment inside the group [FILL: evidence, e.g. "X of Y people had money unsettled for more than a week"]. **We will solve this by** recording who paid and who owes in one place, sending private, gentle reminders on the app's behalf, opening UPI with the exact amount, and asking the person who was paid to confirm, so nobody has to ask and every payment is visible to the two people involved.
+**People in India who pay upfront for group outings, trips and work travel** need everyone's share paid back within days without having to ask more than once, **but currently**, even with apps that do the maths, the payer has to keep reminding whoever hasn't paid, usually someone outside the close circle, and most stop asking after two or three tries. **This causes** money to go unpaid for months, the same person to keep paying and chasing, and friendships to cool (all 3 people we interviewed who were owed money described the discomfort of asking again; one group has let an amount go unpaid for a year rather than ask a fourth time). **We will solve this by** having Evenly do the reminding: private, gentle reminders on days 3, 5 and 7, a link that opens UPI with the exact amount, and a confirmation from the person who was paid, so nobody has to ask a friend for money twice.
 
 ## Why existing tools fall short
 
 | What groups use today | What breaks (from research) | What Evenly does differently |
 |---|---|---|
-| Mental tally / WhatsApp message with the total | [FILL: what you heard] | One record of who paid and who owes, kept by the app |
-| UPI collect requests | [FILL] | No request from the payer; the app reminds privately, on days 3, 5 and 7 only |
-| Splitwise or similar apps | [FILL: why they stopped] | The friend who owes joins from a link with one code, sees only their own balance, and pays in two taps with UPI |
-| Asking in person | [FILL] | Nobody has to ask; reminders come from Evenly, never from the payer |
+| Google Pay split + WhatsApp message | Works in close groups (paid in 2–3 days), but when someone ignores it, the payer has to ask again and gives up: *"We felt uncomfortable doing that again and again."* (Benazir) | No request from the payer; Evenly reminds privately on days 3, 5 and 7, then stops |
+| Splitwise | Does the maths in a few taps, but *"getting payments from the other person"* is still the payer's job (Akshit); extra screens before adding an expense (Mahima, unclear transcript) | The reminding is done by the app; the friend who owes joins from a link with one code and pays in two taps with UPI |
+| Notes app, then add it all later | Expenses added hours or days later; nobody checks the bill (Akshit) | Receipt scan turns a photo into a draft; the expense date can be set to when it happened |
+| Cash | Nobody remembers how much later (Mahima) | Any payment, cash included, can be reported and confirmed by the person who was paid |
 
 ## Target user segment
 
-**Primary:** friend groups of 3–8 people, aged roughly 18–30, in Indian cities, who go out together at least twice a month and already pay each other over UPI (college friends, flatmates' social plans, office lunch groups, trip groups).
-[FILL: confirm or adjust from who you actually spoke to and who used the app]
+**Primary:** groups of 3–10 people in India, mostly in their 20s, who already pay each other over UPI **and include people outside the closest circle**: trip groups, colleagues on work travel or team lunches, and friend groups with occasional members.
+**Why not every friend group:** in our interviews, a tight group already settles within 2–3 days with Google Pay split (Benazir). Unpaid money sat with occasional members and colleagues, so that's where Evenly adds the most.
+[FILL: adjust after the remaining interviews]
 
 **Who we design for first:** the person who usually pays. They feel the problem most and bring the group in. **Who decides whether it works:** the friend who owes. If paying back isn't effortless for them, the settlement rate doesn't move.
 
