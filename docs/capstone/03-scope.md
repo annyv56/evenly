@@ -19,7 +19,7 @@ Replace "Insight #" with the numbered insights from Step 1 (or the quote that dr
 | 11 | **Real SMS sign-in** with a daily cap (Firebase) | Trust: only the real owner of a number can see their balance | Built |
 | 12 | **Itemised split from a receipt** ("who had what") | Insight 3: activities, drinks, veg/non-veg split by who had them (P02, P04, P08) | v2 |
 | 13 | **Trip pass / scan packs** (paid) | [FILL: willingness-to-pay test] | v2 (test first) |
-| 14 | **WhatsApp reminders** | Every group also used WhatsApp to coordinate | v2 |
+| 14 | **WhatsApp reminders** | Groups already coordinate on WhatsApp (P01, P08) | v2 |
 | 15 | **Group leaderboard of who pays back fastest** | Would shame people; P06 and P10 don't want public lists | Cut |
 
 Also cut: in-app wallet or payments (the brief forbids holding money), interest or late fees, a "write off" button that marks money settled without payment.
