@@ -1,0 +1,142 @@
+# Research & interview log
+
+## Research goal
+
+Find out what actually happens to money after one person pays for a group, and where it breaks: the maths, the paying, or the asking.
+
+## Questions we asked
+
+Each conversation traced one specific recent outing, from the bill to what happened to the money.
+
+1. Think of the last time you shared an expense with friends, family or colleagues. What was it, and who paid?
+2. How was it split (equally or by what each person had), and how was that decided?
+3. How did everyone know what they owed?
+4. After that, what happened to the money? How long did it take, and did anyone need reminding?
+5. How did it feel to remind someone, or to be reminded? Did it affect the group or the relationship?
+6. Have you been on the other side, owing someone? What did you do?
+7. What tools have you tried (UPI split, Splitwise, notes, cash), why do you keep or stop using them, and what's missing?
+
+## Who we spoke to
+
+**19 people** across friend groups, family circles, trip groups and colleagues. The 9 conversations below are documented in full. The other 10 were shorter, casual conversations; they raised the same points as these 9 and didn't add new themes.
+
+## Interview log
+
+| # | Name | Type | Group | Key insight |
+|---|---|---|---|---|
+| P01 | Benazir | Payer (organiser) | Friends and family, 7–10 people, monthly outings | Close friends pay in 2–3 days; one occasional member hasn't paid in a year, and she stopped asking to avoid discomfort |
+| P02 | Mahima | Payer on a trip | Delhi to Mussoorie trip, 4–5 friends | Asking was fine twice, irritating by the third time; trip costs split only among those who took part |
+| P03 | Akshit | Payer (work) and owed (college) | Colleagues on a client trip; college trip group | A colleague needed repeated reminders; asking felt embarrassing; wants the app to keep reminding |
+| P04 | Yathin | Owes, follows the group; paid once | Weekend friend group | A reminder pressed by the payer feels pushy; pays from the UPI app's own button; several payers lead to arguments |
+| P05 | [[FILL]] | Payer (frequent organiser) | Outings with 8–10 friends | Chasing people is more tiring than calculating; wants private automatic nudges, no public list |
+| P06 | [[FILL]] | Owes (rarely pays upfront) | Joins outings friends organise | Requests get buried in notifications; won't install another app; wants a direct pay link |
+| P07 | [[FILL]] | Fairness-conscious | Friends with different food and activity choices | Dislikes equal splits when they didn't have everything; wants splits by who took part |
+| P08 | [[FILL]] | One of several payers | Trip group of 5–6 friends | Expenses entered days later; wants one shared record that doesn't depend on one organiser |
+| P09 | [[FILL]] | Privacy-conscious | Small friend group | Prefers one discreet reminder over several; doesn't want public talk of who owes whom |
+
+## From the conversations
+
+📷 [[FILL: screenshot of a call or chat with an interviewee, with their permission; blur phone numbers]]
+
+📷 [[FILL: second screenshot]]
+
+📷 [[FILL: third screenshot (optional)]]
+
+## Key quotes
+
+> "It's been a year. We have reminded him like 2 to 3 times, but you know, we just leave it like that, not to make him uncomfortable. We felt uncomfortable doing that again and again." (Benazir, P01)
+
+> "Initially, I was comfortable in the 1st, 2nd go. 3rd go, 4th… it felt irritating." (Mahima, P02)
+
+> "Yes, it affected relationship. I think money affects the relationship." (Mahima, P02)
+
+> "That made me feel embarrassed and awkward, but I had to do it." (Akshit, P03)
+
+> "There should be something like which keeps reminding the other person that they owed money. So that they're also on track." (Akshit, P03)
+
+> "Let's say 2 AM in the night, and if I click that reminder… how he thinks, like, this guy is not sleeping and expecting me to pay." (Yathin, P04, on manual reminder buttons)
+
+> "Post holiday, it is a very bad discussion to have… Then why am I added in this? That is more chaotic." (Yathin, P04)
+
+> "You can literally see the pay button like you do the regular payment, right? So that is far more easier." (Yathin, P04)
+
+## The money map
+
+| Kind of shared spend | How often | Who usually pays | What happens when it isn't settled | Heard from |
+|---|---|---|---|---|
+| Movie tickets, snacks, a meal after | About monthly | The organiser | Close friends pay in 1–3 days; an occasional member never paid in a year, and it was written off | P01, P04 |
+| Weekend outing across several places | Weekends | A different person at each place | Often not split at all; people take turns, so one person ends up paying more over time | P04 |
+| Restaurant meals with drinks | Outings | One payer | Non-drinkers feel equal splits are unfair; bills split into alcohol and food, veg and non-veg | P04, P07 |
+| Road trips: fuel, tolls, stay, food, activities | Per trip | Several people pay different things; one adds it up later | Activities and meals split only among those who took part; cash amounts forgotten; post-trip "who paid what" arguments | P02, P04, P08 |
+| Work travel: taxis, lunch | During work trips | One colleague | A colleague needed repeated reminders | P03 |
+| Restaurant and booking bills for a big group | Regular outings | The organiser of 8–10 friends | Small expenses forgotten; chasing is tiring | P05 |
+| Small amounts (₹100–150) | Often | Whoever is there | Too small to ask about, but they add up to ₹500–600 | P04 |
+
+## How groups settle today
+
+| Method or tool | Used by | What works | Where it breaks |
+|---|---|---|---|
+| Google Pay / PhonePe split + WhatsApp | P01, P03, P04, P06 | Close groups pay within 1–3 days; the pay button is right there | Late payers ignore it; requests get buried; the reminder button shows exactly who pressed it |
+| Splitwise | P02, P03, P05 | Few taps; shows each share; can leave people out | The payer still has to remind people; small expenses forgotten; it's another app that then sends you to a UPI app |
+| Taking turns instead of splitting | P04 | No admin | One person ends up paying more over time |
+| One person acts as "the bank" | P04, P08 | Avoids arguments about who paid what | That person carries the cost and the work |
+| Notes app or bill photo, added later | P03, P04, P08 | Quick in the moment | Entered hours or days later; nobody checks the bill |
+| Cash | P02, P03 | Works without internet | Nobody remembers how much later |
+
+## Competitor analysis
+
+| | Splitwise | Google Pay split | PhonePe Split Expense | Paytm Split Bills | WhatsApp + cash | **Evenly** |
+|---|---|---|---|---|---|---|
+| Split types | Equal, exact, %, shares; several payers | Equal or custom; one payer | Equal or custom; one payer | Equal, exact, shares, %; one payer | Whatever someone works out | Equal, exact, several payers |
+| What the friend who owes needs | Splitwise, then a UPI app to pay | Google Pay | PhonePe | Paytm | Nothing | **Any UPI app.** A link and one code; no install, no password |
+| Reminders | Sent by the payer | "Send reminder", pressed by the payer | Notification when the split is created | Shows who has paid | The payer asks in the group, in public | **Automatic and private on days 3, 5 and 7, then stop** |
+| Who sees who owes | Group members | Group members | Group members | Group members | The whole WhatsApp group | **Only the two people involved** |
+| Proof it was paid | Either side records it | Paid in-app | Paid in-app | Paid in-app or recorded | Word of mouth | The person who was paid confirms |
+| Price | Free with a daily limit on expenses; Pro is paid | Free | Free | Free | Free | Free core |
+
+**The gap:** UPI apps make paying easy and Splitwise makes the maths easy. None of them takes away the part people hate: asking again.
+**Where competitors win:** they're already installed and trusted, and the friend pays without leaving the app.
+
+## 3 key insights
+
+**1. The pain is asking again, and being seen to ask. The maths is already solved.**
+Everyone who paid already had a tool that splits the bill, yet they all described the discomfort of asking twice: Benazir gave up after 2–3 reminders, Mahima found it irritating by the third time, Akshit felt embarrassed, and P05 finds chasing more tiring than calculating. From the other side, a reminder that a friend presses feels personal (Yathin), and repeated reminders feel uncomfortable (P09).
+*So what:* reminders should come from a schedule, not a friend pressing a button: few, private, and then stop.
+
+**2. Money stays unpaid with the people who don't organise. Paying has to be one tap from where they already are.**
+Close members pay the same day (P01, P03, P04). Unpaid amounts sit with an occasional member (P01), a colleague (P03), "1 or 2 people" with excuses (P04), and requests lost among notifications (P06). People who owe don't want another app (P06) and prefer the payment app's own pay button (P04).
+*So what:* the friend who owes must be able to pay from a link without installing or signing up, with the payee and amount already filled in.
+
+**3. Arguments start when several people pay, or not everyone had everything.**
+Several payers turn the end of a trip into "a very bad discussion" (P04). Drinks and veg/non-veg get split apart (P04, P07), trip activities only among those who took part (P02), expenses get entered days later (P03, P08), and groups want a record that doesn't depend on one organiser (P08).
+*So what:* one shared record that keeps who paid each expense, splits by who took part, and accepts expenses added later.
+
+## What argues against us
+
+- Two people said today's tools are enough: Benazir ("I don't think there will be anything more necessary") and Yathin ("I don't think it's anything"). Evenly's case is weakest for close groups that settle within days. It's strongest for trips, colleagues, mixed groups and organisers.
+- Benazir's group splits equally on purpose so nobody feels watched while eating, so custom splits must stay optional.
+- P09 prefers one reminder; Evenly sends up to three. Worth testing.
+
+## Persona 1: Rohan, the organiser who pays
+
+| | |
+|---|---|
+| Who | Mid-20s, working; organises outings for 8–10 friends; often pays on trips and work travel |
+| Today | Pays, adds it to Splitwise or a UPI split (sometimes hours later, sometimes forgetting small ones), posts the total on WhatsApp, then follows up |
+| Pain | Not the maths: asking the same person a third time, usually someone outside the close circle |
+| When it fails | Stops asking and writes it off, or quietly stops inviting that person |
+| Doesn't want | A public list of who hasn't paid |
+| Quote | "That made me feel embarrassed and awkward, but I had to do it." (Akshit) |
+| Needs | Reminders sent for him, privately and on a schedule; a quick way to add bills later |
+
+## Persona 2: Kabir, the friend who owes
+
+| | |
+|---|---|
+| Who | Joins plans others organise: "I'm not an initiator, actually" (Yathin) |
+| Today | Asks to be added to the split and pays from the UPI request, usually the same day |
+| Why money stays unpaid | Requests get buried among notifications; small amounts feel too small to chase, so they pile up |
+| Being reminded | A reminder a friend presses feels personal and pushy; repeated reminders are uncomfortable |
+| Doesn't want | Another app to install; public talk of who owes whom |
+| Quote | "You can literally see the pay button like you do the regular payment, right? So that is far more easier." (Yathin) |
+| Needs | A link that opens straight to his share and a pay button; a clear note of what it was for; one or two discreet reminders that clearly come from the app |
