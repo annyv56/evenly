@@ -28,7 +28,7 @@ Each question traces one specific recent outing, from the bill to what happened 
 | P08 | [FILL] | Trip group of 5–6 friends | Several people pay | Notes | [FILL] |
 | P09 | [FILL] | Small friend-group outings | [FILL] | Notes | [FILL] |
 
-**So far: 9 people across [FILL: number, at least 6] groups.** The brief asks for 20+ people across 5+ groups. The group count is covered once P05–P09's groups are filled in; the people count needs ~11 more conversations. No group yet has two people interviewed.
+**So far: 9 people across [FILL: number, at least 6] groups.** The submission asks for **30 users** in the interview log. The group count is covered once P05–P09's groups are filled in; the people count needs 21 more conversations (short 10-minute calls are fine; prioritise late payers and a second person from an existing group). No group yet has two people interviewed.
 
 ## Conversation summaries with key quotes
 

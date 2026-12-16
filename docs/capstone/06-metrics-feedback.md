@@ -2,6 +2,39 @@
 
 > Before copying numbers: mark your own and test accounts (Admin → Accounts) and test groups (Admin → Groups). Every number below then leaves them out automatically.
 
+## North Star Metric
+
+**₹ settled within 7 days per week**: money owed on shared expenses that the person who was paid confirmed receiving within 7 days, counted for real groups only (test accounts excluded).
+
+Why this one:
+- It's the value for both personas: the payer gets their money without asking; the friend who owes has cleared it.
+- It can't be faked: "I have paid" doesn't count, deleting debts doesn't help, nothing can be written off (Step 2 rules).
+- It grows only if the three scoreboard numbers grow: more people onboarded × more repeat groups × higher settlement rate.
+
+| Input metric | Moves the North Star by | Where to see it |
+|---|---|---|
+| Users onboarded | More people with money to settle | Admin → Scoreboard |
+| Repeat transactions (groups with expenses on 2+ days) | More expenses per group | Admin → Scoreboard, Funnel |
+| Settlement rate (by value, within 7 days) | More of what's owed actually settled | Admin → Scoreboard |
+
+## OKRs (capstone period: [FILL: dates])
+
+Targets are proposals; set them to what you think is achievable, and report the actual number honestly even if it's lower.
+
+| Objective | Key result | Target | Actual |
+|---|---|---|---|
+| **O1. Friends pay back without anyone asking** | Settlement rate (by value, payer-confirmed within 7 days) | 60% | [FILL] |
+| | Median time from expense to confirmed payment | ≤ 3 days | [FILL] |
+| | "I have paid" reports marked not received (guardrail) | ≤ 5% | [FILL] |
+| **O2. Groups make Evenly how they split** | Real users onboarded | 20 | [FILL] |
+| | Real groups with expenses on 2+ days | 5 | [FILL] |
+| | Groups where a second person joined within 48 hours | 60% | [FILL] |
+| **O3. Learn what people value enough to pay for** | Organisers offered the paid receipt-scan pack | 5 | [FILL] |
+| | Organisers who actually paid | 1 | [FILL] |
+| | Feedback conversations (3 groups, 2+ people each) | 6 | [FILL] |
+
+**Qualitative signals tracked alongside:** answers to "who did the following up this time?" (want: "nobody, the app did"), whether a reminder felt pushy (P04, P09), and reasons someone didn't use Evenly when they could have. Logged in Admin → Outreach → feedback.
+
 ## Scoreboard (as of [FILL: date and time])
 
 | Metric | Current number | Detail shown in admin |

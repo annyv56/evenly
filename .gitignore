@@ -11,3 +11,5 @@ playwright-report
 apps/api/src/generated
 *.tsbuildinfo
 next-env.d.ts
+docs/capstone/evidence/
+docs/capstone/out/

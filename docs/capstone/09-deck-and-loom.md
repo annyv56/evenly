@@ -1,79 +1,103 @@
-# Step 9: Deck (18 slides) and Loom walkthrough
+# Step 9: Deck, 15-minute video, prototype link, jury Q&A
 
-The brief asks the deck to cover: problem, research, what you built and why, how real groups responded, the scoreboard, how you'd charge, what's next. One idea per slide; put the details in speaker notes.
+## What to submit
 
-## Deck
+| # | Deliverable | File / link name | Source |
+|---|---|---|---|
+| 1 | Final presentation deck (PDF) | `YourName_Product_Capstone.pdf` | Slides below |
+| 2 | 15-minute video, face visible with slides | `YourName_Product_Capstone.mp4` (or a Loom / Google Drive link) | Script below |
+| 3 | Prototype link | `Prototype_YourName_Product` | The live Evenly app: [FILL: live link]. It's a working product, not a mock-up, so every key interaction is real |
+| 4 | Supporting artifacts (PDF) | `Supporting_Artifacts_YourName.pdf` | Generated from these docs + screenshots |
 
-**1. Title**
-Evenly: keeping money between friends settled.
-*[FILL: your name, cohort, date] · Live: [FILL: link]*
+**Prototype note for the jury:** the brief mentions a Lovable/Figma prototype. Evenly is the live, deployed product, which shows the top features working end to end. Put one line on the prototype slide: "Live product, not a mock-up; use the test invite link below." [FILL: create a demo group with test accounts and add its invite link so the mentor can try the friend's side.]
 
-**2. The problem in one moment**
-One person pays the bill. Everyone says "I'll send it later". Later rarely comes.
-*[FILL: your strongest quote from research]*
+## How the rubric maps to slides
 
-**3. What we did to find out**
-[FILL: N] conversations across [FILL: N] friend groups, [FILL: N] groups where we spoke to more than one person. Questions traced one real recent outing from bill to money.
+| Rubric (weight) | Slides |
+|---|---|
+| Research & problem understanding (20%) | 3–10 |
+| Solution design & prioritisation (15%) | 11–12 |
+| Prototype & UX (20%) | 13–14 + live demo in the video |
+| Metrics & success (10%) | 15–17 |
+| GTM & growth (10%) | 18–19 |
+| Presentation & Q&A (25%) | Whole video + Q&A prep below |
 
-**4. The money map**
-[FILL: 4–6 kinds of shared spend from your table: how often, who pays, what happens when unpaid]
+## Deck (21 slides)
 
-**5. Three insights**
-1. [FILL] 2. [FILL] 3. [FILL] (each with a number or a quote)
+One idea per slide; details go in speaker notes.
 
-**6. Two people, two problems**
-The payer: [FILL: persona one-liner + quote]. The one who owes: [FILL: one-liner + quote].
+**1. Title.** Evenly: keeping money between friends settled. *[FILL: your name, cohort, date] · Live: [FILL: link]*
 
-**7. Problem statement**
-[Paste the final 3-sentence statement from Step 2]
+**2. The problem in one moment.** One person pays. Everyone says "I'll send it later". Then the payer has to ask again.
+*"That made me feel embarrassed and awkward, but I had to do it."* (Akshit)
 
-**8. Why existing tools don't fix it**
-[FILL: 3 rows from the "why existing tools fall short" table]
+**3. Research.** [FILL: 30] conversations across [FILL] groups: payers, people who owe, trips, colleagues, friend groups. Each traced one real recent outing from the bill to the money.
 
-**9. The scoreboard, defined so it can't be inflated**
-Users onboarded · Repeat groups (2+ entry days) · Settlement rate (by value, payer-confirmed, within 7 days). Test accounts excluded; backdating and deleting debts don't help.
+**4. The money map.** Movies and meals (monthly, organiser pays) · Weekend outings (a different payer at each place) · Trips (several payers, settled later) · Work travel (one colleague pays) · Small ₹100–150 amounts (too small to ask, add up to ₹500–600).
 
-**10. What we built: the loop**
-Log once → each friend sees only their share → private reminders on days 3/5/7 → pay on UPI in two taps → payer confirms.
-*Screens: add expense, private balance, payer confirms*
+**5. Insight 1: asking again is the pain, not the maths.** Everyone already had a tool that splits the bill. P01 gave up after 2–3 reminders; P02 found it *"irritating"* the third time; P05 finds chasing more tiring than calculating.
 
-**11. The awkward ask**
-The app asks, not the friend. Three private reminders, then it stops. Only the two people involved ever see a debt.
+**6. Insight 2: money stays unpaid with people who don't organise.** Close friends pay the same day. Unpaid amounts sit with occasional members and colleagues. They want to pay from the app they already have: *"you can literally see the pay button… far more easier."* (Yathin)
 
-**12. Cold start**
-Useful before anyone joins (payer logs, shares are worked out). Friends join from a link with one code: no amounts until they verify, then only their own.
+**7. Insight 3: arguments start with several payers or uneven bills.** *"Post holiday, it is a very bad discussion to have."* (Yathin). Drinks, veg/non-veg and activities get split apart.
 
-**13. Where AI is used, and where it isn't**
-Built with an AI coding agent. In the product, only receipt scanning: drafts, always reviewed; never decides who pays or how to split.
+**8. Two personas.** Rohan, the organiser who pays: hates asking a third time. Kabir, the friend who owes: pays when it's easy, hates being chased.
+**Counter-evidence:** Benazir and Yathin said today's tools are enough, so Evenly isn't for tight groups that settle in a day.
 
-**14. How real groups responded**
-[FILL: 2–3 quotes from the feedback round + one behaviour change you saw]
+**9. Problem statement.** [Paste the 3-sentence statement from Step 2.]
 
-**15. The scoreboard today**
-Users onboarded [FILL] · Repeat groups [FILL] · Settlement rate [FILL]%
-Leading indicators: [FILL: 2 best]. Guardrails: [FILL: 2, e.g. "not received" rate, people who left]
+**10. Competitors.** Table from Step 2, cut to 4 columns: Splitwise · GPay/PhonePe/Paytm split · WhatsApp · Evenly. The gap: nobody removes *asking again*.
 
-**16. Where we lose people, and the next experiment**
-[FILL: biggest drop from the funnel + hypothesis] → [FILL: experiment and success measure]
+**11. Ideas and prioritisation.** 15 ideas → RICE (Step 3) → v1 / v2 / cut. Show the RICE table with the top 5 highlighted and the cut list (leaderboard: shames people; write-off button; wallet).
 
-**17. How Evenly would make money**
-Organisers pay for convenience; the core loop stays free; the friend who owes never pays.
-Willingness-to-pay test: [FILL: offered / paid, what they did]
+**12. The solution: the loop.** Log once → each friend sees only their share → private reminders days 3/5/7 → pay with any UPI app → payer confirms.
 
-**18. Risks, the uncomfortable decision, and what's next**
-Top risk + mitigation: [FILL]. Least confident about: [FILL]. Next 30 days: [FILL: 3 bullets]
+**13. UX for the friend who owes.** Screens: invite preview (no amounts) → verify code → private balance → pay with UPI → "I have paid". No install, no password.
 
-## Loom walkthrough (about 5 minutes)
+**14. UX for the payer.** Screens: add expense / receipt scan reviewed → payer confirms. "Only the person who was paid can mark it settled."
 
-Record on your phone screen (or the browser's phone view). Show the live product, not slides. Use test accounts, and mark them as test in admin afterwards.
+**15. North Star Metric.** ₹ settled within 7 days per week, payer-confirmed. Inputs: users onboarded × repeat groups × settlement rate.
 
-| Time | Show | Say |
+**16. OKRs.** The table from Step 6 with targets and actuals.
+
+**17. Scoreboard today.** Users onboarded [FILL] · Repeat groups [FILL] · Settlement rate [FILL]%. Admin dashboard screenshot. Best leading indicator + one guardrail.
+
+**18. GTM and growth loop.** Start with organisers of trip and colleague groups → each expense invites every friend who owes → friends who had a good experience start their own groups. Show the habit loop from Step 7 and the acquisition log numbers [FILL].
+
+**19. Monetisation.** Core loop free; the friend who owes never pays; organisers pay for convenience (scan packs / trip pass). WTP test: [FILL: offered / paid]. Be honest: interviews suggest low willingness to pay.
+
+**20. Where we lose people + next experiment.** [FILL: biggest funnel drop] → [FILL: experiment and success measure].
+
+**21. Risks and what's next.** Top risk: UPI apps add scheduled reminders. Least confident about: [FILL]. Next 30 days: [FILL: 3 bullets]. Thank you.
+
+## 15-minute video script
+
+**Setup:** Loom (or OBS / Zoom recording) with your camera bubble on, sharing the slides. Switch to the browser in phone view for the demo. Use test accounts.
+
+| Time | Show | Say (short version) |
 |---|---|---|
-| 0:00–0:20 | Home screen | "This is Evenly, live at [link]. It's for the friend who always pays and then has to chase everyone." |
-| 0:20–1:10 | Create a group, add 2 friends, add a dinner (scan a receipt, review it, split equally) | "I log it once. The AI reads the receipt into a draft, I check it, and Evenly works out every share to the paisa." |
-| 1:10–2:00 | Open the invite link on a second phone/browser: preview with no amounts, verify the number, private balance | "My friend sees who invited them, but no amounts until they prove it's their number. Then only their own share." |
-| 2:00–2:40 | Pay with UPI → "I have paid" (show part payment if you like) | "Two taps: UPI opens with the exact amount. Reporting pauses the reminders." |
-| 2:40–3:15 | Back as the payer: confirm received | "Only I can mark it received. That's what counts as settled." |
-| 3:15–3:45 | Alerts / notification settings | "If they forget, Evenly reminds them privately on days 3, 5 and 7, then stops. I never have to ask." |
-| 3:45–4:40 | /admin: Scoreboard, Funnel, Outreach | "Here's the real scoreboard, how each number is measured, where groups drop off, and the acquisition log." |
-| 4:40–5:00 | Back to the app | "Next: [FILL: your experiment]. Thanks." |
+| 0:00–0:45 | Slides 1–2 | Who you are; the one moment the product is about; Akshit's quote |
+| 0:45–4:30 | Slides 3–9 | How you researched, the money map, three insights with quotes, the personas, what argues against you, the problem statement |
+| 4:30–6:00 | Slides 10–11 | Competitors and the gap; how 15 ideas became v1 with RICE; what you cut and why |
+| 6:00–6:45 | Slide 12 | The loop in one sentence |
+| 6:45–10:30 | **Live demo** | Create a group → add a dinner (scan a receipt, review it) → open the invite in a second window: preview with no amounts, verify, private balance → Pay with UPI → "I have paid" → back as payer, confirm → show notification settings and the 3/5/7 reminders |
+| 10:30–12:15 | Slides 15–17 + admin | North Star, OKRs, then the real admin Scoreboard and Funnel |
+| 12:15–13:45 | Slides 18–20 | GTM loop, money, the biggest drop and your experiment |
+| 13:45–15:00 | Slide 21 | Risks, what you'd do next, thanks |
+
+Rehearse once with a timer. If you run long, shorten the research section, not the demo.
+
+## Jury Q&A: likely questions and honest answers
+
+| Question | Answer (in your words) |
+|---|---|
+| "Google Pay already has split and a reminder button. Why Evenly?" | Their reminder is pressed by the payer, so asking is still on the payer, and the friend knows it (Yathin's 2 AM quote). Evenly's reminders are scheduled and private, and work across any UPI app in the same group. |
+| "Two interviewees said they don't need anything. Isn't that a problem?" | Yes, for tight groups. That's why the segment is groups with occasional members, trips and colleagues, where money actually went unpaid (Benazir's year-old debt, Akshit's colleague). |
+| "Why would someone open a separate web app?" | They don't install anything: a link, one code, then UPI opens with the amount. The risk is real; the funnel shows how many invited friends open and verify: [FILL]. |
+| "Isn't an automatic reminder just as awkward?" | It's less personal, but P09 prefers one reminder over several. That's a planned test: 1 vs 3 reminders, watching settlement rate and people leaving groups. |
+| "How do you know payments really happened?" | Only the person who was paid can confirm. "I have paid" alone doesn't count. Evenly never moves money. |
+| "Your settlement rate is based on a few groups. Is it meaningful?" | It's an early signal, not proof. [FILL: N groups, ₹ amount]. Next step is more groups before drawing conclusions. |
+| "Who pays, given your interviews say people won't?" | Not the friend who owes. Organisers of big groups and trips, for convenience (scan packs). The WTP test measures actual payments: [FILL]. |
+| "What stops GPay copying this?" | Nothing, honestly. The bet is focus on the person being reminded and cross-app groups; the evidence that matters is the settlement rate. |
+| "Did AI write your research?" | No. Interviews were real; AI helped organise transcripts and build the app. Quotes are word for word. |
+| "No group has two people interviewed. Why?" | [FILL: update once you've done it; it's the best check that both sides remember the money the same way.] |

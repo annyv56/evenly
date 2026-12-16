@@ -2,6 +2,18 @@
 
 Every **[FILL: …]** needs your real research, groups or numbers. Nothing in these files is invented: if a sentence would need evidence, it is marked.
 
+## Submission package (final guidelines)
+
+| Submit | Name | Where it comes from | Status |
+|---|---|---|---|
+| Deck PDF | `YourName_Product_Capstone.pdf` | 21 slides in 09-deck-and-loom.md | Slide text ready; **[FILL]** numbers |
+| 15-min video, face visible | `YourName_Product_Capstone.mp4` / Loom link | Script in 09 | To record |
+| Prototype link | `Prototype_YourName_Product` | The live Evenly app + a demo invite link | **[FILL]** link |
+| Supporting artifacts PDF | `Supporting_Artifacts_YourName.pdf` | `python3 docs/capstone/build/supporting.py "Your Name" "https://your-live-link"` | Draft built; needs 30 interviews, 3 conversation screenshots, live dashboard screenshots |
+
+**Biggest gaps against the rubric:** 30 users in the interview log (9 so far, Research is 20%), real scoreboard numbers and OKR actuals (Metrics 10%), and the WTP result (GTM 10%).
+Screenshots for the PDF go in `docs/capstone/evidence/` (not committed): `conversation-1.png`, `conversation-2.png`, `conversation-3.png`, `admin-scoreboard.png`, `admin-funnel.png`, `admin-outreach.png`.
+
 ## What to submit, and where it is
 
 | Step | Deliverable | File | Status |

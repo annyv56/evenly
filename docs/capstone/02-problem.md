@@ -15,6 +15,25 @@
 | Notes app, then add it all later | Expenses added hours or days later; nobody checks the bill (Akshit) | Receipt scan turns a photo into a draft; the expense date can be set to when it happened |
 | Cash | Nobody remembers how much later (Mahima) | Any payment, cash included, can be reported and confirmed by the person who was paid |
 
+## Competitor analysis
+
+Checked against public help pages and news in December 2026; app features change, so recheck anything you quote on a slide.
+
+| | Splitwise | Google Pay split | PhonePe Split Expense | Paytm Split Bills | WhatsApp + notes / cash | **Evenly** |
+|---|---|---|---|---|---|---|
+| What it is | Dedicated split app | Split inside a UPI app's group chat | Split inside a UPI app | Split inside a UPI app (launched Aug 2025) | No tool: messages, memory | Web app for settling group spends |
+| Split types | Equal, exact, %, shares; several payers | Equal or custom amounts; one payer | Equal or custom; one payer | Equal, exact, shares, %; one payer | Whatever someone works out | Equal, exact, several payers; paise-exact |
+| What the friend who owes needs | The Splitwise app or account, then a UPI app to pay (*"an additional app"*, P04) | Google Pay | PhonePe | Paytm (to pay in-app) | Nothing | **Any UPI app.** Opens a link, verifies with one code; no install, no password |
+| Paying back | Record a payment; money moves in another app | Pay button right there | Pay button right there (*"far more easier"*, P04) | Pay in-app; cash or other UPI can be recorded | Separate UPI transfer | Opens UPI with payee and exact amount; "I have paid" |
+| Reminders | Sent by the payer | Manual "Send reminder", pressed by the payer (*"this guy is not sleeping and expecting me to pay"*, P04) | Notification when the split is created | Tracks who has paid | The payer asks in the group, in public | **Automatic, private, days 3, 5 and 7, then stop.** The payer never asks |
+| Who sees who owes | Group members | Group members | Group members | Group members | Whole WhatsApp group | **Only the two people involved** |
+| Proof it was paid | Either side can record | Payment is in-app | Payment is in-app | Payment in-app or recorded | Word of mouth | The person who was paid confirms |
+| Receipts | Itemise/scan (Pro for some features; sources conflict) | No | No | No | Photo of the bill | AI scan to a draft, always reviewed |
+| Price | Free with a daily expense limit (reported 3–5/day); Pro paid | Free | Free | Free, unlimited entries | Free | Free core; paid scans to be tested |
+
+**Where Evenly fits:** UPI apps already make *paying* easy and free, and Splitwise makes *maths* easy. Nobody takes away the part people hate: *asking again* (insight 1). Evenly's bet is scheduled private reminders, a link any UPI app can pay from, and payer-confirmed settlement.
+**Where competitors win (say this before the jury does):** they're already installed and trusted; the friend pays without leaving the app; Google Pay and PhonePe could add scheduled reminders. Evenly's answer: it works across all UPI apps in one group, and it's built around the person being reminded never feeling chased.
+
 ## Target user segment
 
 **Primary:** groups of 3–10 people in India, mostly in their 20s, who already pay each other over UPI **and include people outside the closest circle**: trip groups, colleagues on work travel or team lunches, and friend groups with occasional members.
