@@ -119,24 +119,76 @@ Several payers turn the end of a trip into "a very bad discussion" (P04). Drinks
 
 ## Persona 1: Rohan, the organiser who pays
 
-| | |
-|---|---|
-| Who | Mid-20s, working; organises outings for 8–10 friends; often pays on trips and work travel |
-| Today | Pays, adds it to Splitwise or a UPI split (sometimes hours later, sometimes forgetting small ones), posts the total on WhatsApp, then follows up |
-| Pain | Not the maths: asking the same person a third time, usually someone outside the close circle |
-| When it fails | Stops asking and writes it off, or quietly stops inviting that person |
-| Doesn't want | A public list of who hasn't paid |
-| Quote | "That made me feel embarrassed and awkward, but I had to do it." (Akshit) |
-| Needs | Reminders sent for him, privately and on a schedule; a quick way to add bills later |
+*"That made me feel embarrassed and awkward, but I had to do it."* (Akshit)
+
+**Profile**
+- 26, working professional in a metro city
+- The organiser of a group of 8–10 friends; also travels for work with colleagues
+- Usually the one who books the table, the tickets or the cab, and pays the bill
+- Built from: Benazir, Mahima, Akshit, P05, P08
+
+**A typical moment**
+Rohan pays ₹4,800 for dinner for eight. That night he adds it to Splitwise and posts the total in the WhatsApp group. Five friends pay within two days. Two don't. A few days later he messages them, and one pays. A week after that he has to decide whether to ask the last friend a third time. Usually he doesn't, and the money is written off.
+
+**Goals**
+- Get his money back without having to chase anyone
+- Keep the friendship easy: money shouldn't change how the group feels
+- Log a bill in seconds, even if it's hours after the outing
+
+**Frustrations**
+- The maths is easy; asking the same person again is the hard part ("irritating" by the third time, Mahima)
+- The person who doesn't pay is usually someone outside the close circle, which makes asking even more awkward
+- Small expenses get forgotten because adding them feels like a chore
+- Reminder buttons in today's apps show the friend exactly who pressed them
+
+**How he handles it today**
+- Pays, then adds it to Splitwise or a Google Pay split
+- Posts the amount on WhatsApp and follows up one by one
+- When it fails, stops asking and quietly lets the money go
+
+**What he doesn't want**
+- A public list of who hasn't paid
+- Becoming "the guy who's always asking for money"
+
+**What Evenly must do for him**
+- Send the reminders for him, privately and on a schedule, so he never has to ask
+- Let him add a bill quickly, even later, including scanning the receipt
+- Tell him when the money arrives, so he only has to tap "received"
 
 ## Persona 2: Kabir, the friend who owes
 
-| | |
-|---|---|
-| Who | Joins plans others organise: "I'm not an initiator, actually" (Yathin) |
-| Today | Asks to be added to the split and pays from the UPI request, usually the same day |
-| Why money stays unpaid | Requests get buried among notifications; small amounts feel too small to chase, so they pile up |
-| Being reminded | A reminder a friend presses feels personal and pushy; repeated reminders are uncomfortable |
-| Doesn't want | Another app to install; public talk of who owes whom |
-| Quote | "You can literally see the pay button like you do the regular payment, right? So that is far more easier." (Yathin) |
-| Needs | A link that opens straight to his share and a pay button; a clear note of what it was for; one or two discreet reminders that clearly come from the app |
+*"You can literally see the pay button like you do the regular payment, right? So that is far more easier."* (Yathin)
+
+**Profile**
+- 24, joins plans that others organise: "I'm not an initiator, actually" (Yathin)
+- Part of a close friend group and a few looser ones (a friend's friends, colleagues)
+- Means to pay back, and usually does, but doesn't think about it until someone reminds him
+- Built from: Yathin, P06, P09, and Benazir and Akshit on the occasions they owed money
+
+**A typical moment**
+After a movie, a friend adds Kabir to a PhonePe split. He pays the same evening because the pay button is right there. A week later a ₹150 Google Pay request from a trip lands among thirty other notifications and he forgets it. When a reminder finally comes, he can tell his friend pressed it, and he feels a little embarrassed.
+
+**Goals**
+- Pay back quickly, without effort, from the app he already uses
+- Know exactly what the money was for
+- Never be the friend who owes
+
+**Frustrations**
+- Requests get buried among other notifications
+- Small amounts feel too minor to think about, but they add up
+- A reminder he knows a friend pressed feels personal and pushy ("this guy is not sleeping and expecting me to pay", Yathin)
+- Repeated reminders, or reminders in a group, feel uncomfortable (P09)
+
+**How he handles it today**
+- Asks the payer to add him to the split, then pays from the UPI request
+- Pays close friends the same day; looser-group requests can slip
+
+**What he doesn't want**
+- Another app to install or another account to create
+- Other people seeing what he owes
+
+**What Evenly must do for him**
+- A link that opens straight to his own share, with one code and no app to install
+- One tap to pay in any UPI app, with the payee and amount already filled in
+- A clear note of what it was for
+- Few, private reminders that clearly come from the app, not from his friend
