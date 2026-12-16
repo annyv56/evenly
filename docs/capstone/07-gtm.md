@@ -75,6 +75,7 @@ Admin → Funnel → Group health flags these as **"One person logging"**.
 ## Willingness-to-pay test and results
 
 **Test (no new build needed):** I message the organiser of each active group (Admin → Groups) after they've logged a few expenses: *"Receipt scans will cost ₹19 for 10. Want to keep scanning for your group? Here's the UPI link."* The link goes to my own UPI ID. If they pay, I record it in Admin → Outreach and they keep scanning.
+**Why test it at all:** the interviews point against paying. P04 said nothing is missing and wouldn't pay (*"That's nothing… I don't think it's anything"*), and P01 said nothing more is needed. Both are people in close groups who settle fast. So the offer goes only to organisers of active groups (like P06), the people who carry the work.
 **Measures:** people offered → tapped/replied → actually paid. Reported as what they **did**, not what they said.
 **Honesty:** real price, real payment, real value delivered; refund anyone who asks.
 

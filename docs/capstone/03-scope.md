@@ -6,21 +6,21 @@ Replace "Insight #" with the numbered insights from Step 1 (or the quote that dr
 
 | # | Feature | Insight it answers | Status |
 |---|---|---|---|
-| 1 | **Private reminders on days 3, 5 and 7, then stop**, sent by Evenly, never by the payer | Insight 1: the pain is asking again (all 3 interviews) | Built |
-| 2 | **Pay with UPI in two taps:** opens the UPI app with the payee and exact amount filled in; copy-UPI-ID fallback | Insight 2: occasional members let it slide | Built |
-| 3 | **Payer confirms receipt:** "I have paid" waits for the person who was paid to confirm | Trust: nobody checks bills today (Akshit); Mahima saw bill disputes | Built |
-| 4 | **Invite by link, verified with a one-time code:** the friend joins without creating an account or password | Insight 2: the people who owe are least invested | Built |
-| 5 | **Private balances:** each person sees only what they owe or are owed; no group leaderboard | Insight 2: payers protect the relationship (Benazir) | Built |
-| 6 | **Equal, exact and multi-payer splits** with paise-exact rounding | Insight 3: trip splits by who took part (Mahima) | Built |
+| 1 | **Private reminders on days 3, 5 and 7, then stop**, sent by Evenly, never by the payer | Insight 1: the pain is asking again (P01, P02, P03, P06); a friend-triggered reminder feels personal (P04). P10 would prefer one reminder: test fewer | Built |
+| 2 | **Pay with UPI in two taps:** opens the UPI app with the payee and exact amount filled in; copy-UPI-ID fallback | Insight 2: occasional members let it slide (P01, P03); people who owe prefer the payment app's own pay button (P04) | Built |
+| 3 | **Payer confirms receipt:** "I have paid" waits for the person who was paid to confirm | Trust: nobody checks bills today (P03); post-trip disputes over who paid what (P04) | Built |
+| 4 | **Invite by link, verified with a one-time code:** the friend joins without creating an account or password | Insight 2: people who owe won't install another app (P07) or use *"an additional app"* (P04) | Built |
+| 5 | **Private balances:** each person sees only what they owe or are owed; no group leaderboard | Payers protect the relationship (P01); no public list of who owes (P06, P10) | Built |
+| 6 | **Equal, exact and multi-payer splits** with paise-exact rounding | Insight 3: splits by who took part (P02, P08); several payers on a trip (P04, P09); equal stays the default (P01) | Built |
 | 7 | **Part payments:** pay some now, the rest stays owed and reminders continue | Second-hand: salary arriving late (Akshit) [FILL: confirm] | Built |
-| 8 | **Receipt scan with AI**, reviewed by a person before saving | Insight 3: bills added later, all together (Akshit) | Built |
-| 9 | **"Pay everything to one person"** in one report | Insight 3: several bills on one trip | Built |
-| 10 | **Phone notifications** (free, no app install) | Insight 1: Akshit asked for automatic reminders | Built |
+| 8 | **Receipt scan with AI**, reviewed by a person before saving | Insight 3: bills added later, all together (P03, P09); small ones forgotten (P06) | Built |
+| 9 | **"Pay everything to one person"** in one report | Insight 3: several bills and payers on one trip (P04, P09) | Built |
+| 10 | **Phone notifications** (free, no app install) | Insight 1: P03 asked for automatic reminders; requests buried among notifications (P07) | Built |
 | 11 | **Real SMS sign-in** with a daily cap (Firebase) | Trust: only the real owner of a number can see their balance | Built |
-| 12 | **Itemised split from a receipt** ("who had what") | Insight 3: activities and meals split by who took part (Mahima) | v2 |
+| 12 | **Itemised split from a receipt** ("who had what") | Insight 3: activities, drinks, veg/non-veg split by who had them (P02, P04, P08) | v2 |
 | 13 | **Trip pass / scan packs** (paid) | [FILL: willingness-to-pay test] | v2 (test first) |
 | 14 | **WhatsApp reminders** | Every group also used WhatsApp to coordinate | v2 |
-| 15 | **Group leaderboard of who pays back fastest** | Would shame people | Cut |
+| 15 | **Group leaderboard of who pays back fastest** | Would shame people; P06 and P10 don't want public lists | Cut |
 
 Also cut: in-app wallet or payments (the brief forbids holding money), interest or late fees, a "write off" button that marks money settled without payment.
 
