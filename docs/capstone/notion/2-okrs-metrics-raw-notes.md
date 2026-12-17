@@ -19,15 +19,15 @@ Why this metric:
 
 | Objective | Key result | Target | Actual |
 |---|---|---|---|
-| **O1. Friends pay back without anyone asking** | Settlement rate (by value, payer-confirmed within 7 days) | 60% | [[FILL]] |
-| | Median time from expense to confirmed payment | ≤ 3 days | [[FILL]] |
-| | "I have paid" reports the payer marked as not received | ≤ 5% | [[FILL]] |
-| **O2. Groups make Evenly how they split** | Real users onboarded | 20 | [[FILL]] |
-| | Real groups with expenses on 2+ days | 5 | [[FILL]] |
-| | Groups where a second person joined within 48 hours | 60% | [[FILL]] |
-| **O3. Learn what people value enough to pay for** | Organisers offered the paid receipt-scan pack | 5 | [[FILL]] |
-| | Organisers who actually paid | 1 | [[FILL]] |
-| | Feedback conversations (3 groups, 2+ people each) | 6 | [[FILL]] |
+| **O1. Friends pay back without anyone asking** | Settlement rate (by value, payer-confirmed within 7 days) | 60% | Too early: no expense is 7 days old yet |
+| | Median time from expense to confirmed payment | ≤ 3 days | Too few confirmed payments to measure |
+| | "I have paid" reports the payer marked as not received | ≤ 5% | 0% (on track) |
+| **O2. Groups make Evenly how they split** | Real users onboarded | 20 | 5 |
+| | Real groups with expenses on 2+ days | 5 | 1 |
+| | Groups where a second person joined | 60% | 60%, 3 of 5 (on track) |
+| **O3. Learn what people value enough to pay for** | Organisers offered the paid receipt-scan pack | 5 | Not started |
+| | Organisers who actually paid | 1 | Not started |
+| | Feedback conversations (3 groups, 2+ people each) | 6 | 1 |
 
 **Qualitative signals tracked alongside:**
 - In feedback, the answer to "Who did the following up this time?" The goal is "nobody, the app did".
@@ -36,7 +36,7 @@ Why this metric:
 
 ## Metric dashboard
 
-All numbers come straight from the live database through Evenly's admin dashboard. Our own and test accounts are excluded.
+All numbers come straight from the live database through Evenly's admin dashboard, as of 17 Dec 2026. The two test groups ("Test" and "test 2") are left out. The screenshots were taken before they were marked as test, so they show slightly higher numbers (6 users onboarded instead of 5).
 
 **How each number is measured**
 - **Users onboarded:** real people who joined a real group through the app and are part of at least one shared expense. Each person counts once.
@@ -47,9 +47,9 @@ All numbers come straight from the live database through Evenly's admin dashboar
 
 | Metric | Number |
 |---|---|
-| Users onboarded | [[FILL]] |
-| Repeat transactions | [[FILL]] |
-| Settlement rate | [[FILL]]% |
+| Users onboarded | 5 |
+| Repeat transactions | 1 group (The Trippers), of 3 real groups with a shared expense |
+| Settlement rate | Too early: it counts expenses at least 7 days old, and the oldest is from 11 Dec |
 
 📷 [[FILL: screenshot of Admin → Scoreboard]]
 
@@ -59,7 +59,7 @@ Shows each step from a group being created to the money being settled, and from 
 
 📷 [[FILL: screenshot of Admin → Funnel]]
 
-Biggest drop: [[FILL: e.g. "invited friends who opened the link"]]
+Biggest drop: getting a second person to join (3 of 5 real groups did). In Doomsday the payer logged ₹3,200 alone and the friend never joined.
 
 ### Groups and their health
 
@@ -92,7 +92,7 @@ Every group approached, its status, and feedback from its members.
 - **Cash:** when someone pays in cash, people later don't remember how much; on mountain trips without internet, cash gets used.
 - **Tools:** Splitwise; plans to try Paytm's new split. Wants to open the app and enter the amount without extra screens.
 
-### P03 · Akshit: colleagues on a client trip (3 people); college trips (5 people)
+### P03 · Akshat: colleagues on a client trip (3 people); college trips (5 people)
 - **Outing:** a client meeting in Mumbai with 2 colleagues: taxis and lunch. He mostly paid and added it to a Splitwise group; equal split.
 - **Logging later:** a colleague noted expenses in his notes app "and then when we get back in the hotel in the evening… he used to like upload all the bills together." Bills weren't checked: "just from like mutual understanding."
 - **What happened to the money:** one colleague "needed multiple reminders." Why: "They simply avoid it". He also guesses salary arriving late.
@@ -112,28 +112,28 @@ Every group approached, its status, and feedback from its members.
 - **Why PhonePe, not Splitwise:** Splitwise is "an additional app"; in PhonePe "you can literally see the pay button like you do the regular payment… that is far more easier."
 - **Missing, or would Yathin pay for anything?** "That's nothing… I don't think it's anything."
 
-### P05 · [[FILL]]: frequent organiser, 8–10 friends
+### P05 · Tanisha: frequent organiser, 8–10 friends
 - Organises outings and usually pays restaurant and booking bills upfront.
 - Uses Splitwise, but sometimes forgets to add smaller expenses.
 - Finds chasing people more exhausting than calculating amounts.
 - Wants automatic, private payment nudges; doesn't want a public list of who hasn't paid.
 
-### P06 · [[FILL]]: rarely pays upfront
+### P06 · Tanmay: rarely pays upfront
 - Usually joins outings organised by friends; pays their share when a UPI request arrives.
 - Sometimes forgets requests buried among other notifications.
 - Doesn't want to install another app just to pay friends; prefers a direct payment link with a clear description of the expense.
 
-### P07 · [[FILL]]: fairness-conscious
+### P07 · Ankit: fairness-conscious
 - Goes out with friends who have different food and activity preferences.
 - Dislikes equal splits when they didn't have everything.
 - Uses WhatsApp to clarify who owes what; has had disagreements over shared bills.
 - Wants splits by who took part, and custom amounts.
 
-### P08 · [[FILL]]: trip group of 5–6 friends
+### P08 · Neelam: trip group of 5–6 friends
 - Different people pay for hotels, transport, food and activities.
 - One person eventually adds everything up; some expenses are entered days later.
 - Wants a single shared record that doesn't depend on one organiser.
 
-### P09 · [[FILL]]: privacy-conscious, small friend group
+### P09 · Jaish: privacy-conscious, small friend group
 - Doesn't like discussing publicly who owes whom; prefers settling directly over UPI.
 - Finds repeated reminders uncomfortable; would rather get one discreet reminder than several group notifications.

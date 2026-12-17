@@ -94,13 +94,13 @@ Evenly is live, real groups are using it, and in the next fifteen minutes I'll t
 {
   const s = content("Opening", "One person pays. Then they have to ask again");
   card(s, 0.6, 1.6, 5.9, 3.6);
-  quote(s, 1.0, 2.1, 5.1, "That made me feel embarrassed and awkward, but I had to do it.", "Akshit, after paying for colleagues on a work trip", 28);
+  quote(s, 1.0, 2.1, 5.1, "That made me feel embarrassed and awkward, but I had to do it.", "Akshat, after paying for colleagues on a work trip", 28);
   card(s, 6.85, 1.6, 5.9, 3.6);
   quote(s, 7.25, 2.0, 5.1, "It's been a year. We have reminded him like 2 to 3 times, but you know, we just leave it like that.", "Benazir, about a friend who never paid back", 28);
   s.addText("The bill gets split in seconds. Getting the money back is the part people avoid.", T({ x: 0.6, y: 5.6, w: 12.1, h: 0.6, fontSize: 18, color: C.accent1, bold: true, objectName: "takeaway" }));
   s.addNotes(`Let me start with two people I spoke to.
 
-Akshit paid for taxis and lunch on a work trip, and one colleague just didn't pay him back. He had to keep reminding him, and he said it made him feel embarrassed and awkward. But he had to do it.
+Akshat paid for taxis and lunch on a work trip, and one colleague just didn't pay him back. He had to keep reminding him, and he said it made him feel embarrassed and awkward. But he had to do it.
 
 Benazir has a friend who hasn't paid for a year. They reminded him two or three times, and then they just let it go, because asking again felt worse than losing the money.
 
@@ -174,7 +174,7 @@ Trips, where four people pay for different things and someone adds it all up lat
   const ev = [
     ["Benazir", "Reminded 2–3 times, then stopped asking"],
     ["Mahima", "\u201CInitially, I was comfortable in the 1st, 2nd go. 3rd go, 4th… it felt irritating.\u201D"],
-    ["Akshit", "\u201CEmbarrassed and awkward, but I had to do it.\u201D"],
+    ["Akshat", "\u201CEmbarrassed and awkward, but I had to do it.\u201D"],
     ["Yathin", "On a reminder a friend sends at 2 AM: \u201Cthis guy is not sleeping and expecting me to pay\u201D"],
   ];
   ev.forEach(([who, what], i) => {
@@ -185,7 +185,7 @@ Trips, where four people pay for different things and someone adds it all up lat
   });
   s.addNotes(`The first and biggest insight surprised me a bit. Nobody struggles with the maths. Every single person who paid already had Splitwise or a UPI split.
 
-What hurts is asking again. Benazir stopped after two or three reminders. Mahima said by the third time it gets irritating. Akshit felt embarrassed.
+What hurts is asking again. Benazir stopped after two or three reminders. Mahima said by the third time it gets irritating. Akshat felt embarrassed.
 
 And from the other side, Yathin said if a friend presses a reminder at 2 AM, he'd think: this guy is not sleeping and expecting me to pay. So a reminder from a friend doesn't really fix it. It just moves the awkwardness to the other person.`);
 }
@@ -295,36 +295,37 @@ That's the gap. And to be fair to them, they win on being already installed and 
 // 10. Prioritisation
 {
   const s = content("Solution", "15 ideas, ranked by how much they move settlement");
-  const feats = [["Pay with UPI in two taps", 192], ["Payer confirms receipt", 144], ["Private reminders 3/5/7", 84], ["Invite link + one-time code", 84], ["Private balances", 64], ["Equal, exact, multi-payer", 64], ["Part payments", 18], ["Phone notifications", 15], ["AI receipt scan", 10], ["WhatsApp reminders", 5], ["Itemised receipt split", 3]];
+  const feats = [["Pay with UPI in two taps", 192], ["Payer confirms receipt", 144], ["Private reminders 3/5/7", 84], ["Invite link + one-time code", 84], ["Private balances", 64], ["Equal, exact, multi-payer", 64], ["Real SMS sign-in", 32], ["Pay everything to one person", 24], ["Part payments", 18], ["Phone notifications", 15], ["AI receipt scan", 10], ["WhatsApp reminders", 5], ["Itemised receipt split", 3], ["Scan packs / trip pass", 0.8]];
   s.addChart(pres.charts.BAR, [{ name: "RICE score", labels: feats.map((f) => f[0]), values: feats.map((f) => f[1]) }], {
-    x: 0.6, y: 1.45, w: 7.3, h: 5.3, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [HEX.accent1],
+    x: 0.6, y: 1.4, w: 7.4, h: 5.45, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [HEX.accent1], dataLabelFormatCode: "0.#",
     showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 11, dataLabelColor: HEX.dk1, dataLabelFontFace: "+mn-lt",
     catAxisLabelFontSize: 12, catAxisLabelColor: HEX.dk1, catAxisLabelFontFace: "+mn-lt", valAxisHidden: true,
     valGridLine: { style: "none" }, catGridLine: { style: "none" }, showLegend: false,
-    showTitle: true, title: "RICE score (reach × impact × confidence ÷ effort)", titleFontSize: 13, titleColor: HEX.accent5, titleFontFace: "+mn-lt", barGapWidthPct: 45,
+    showTitle: true, title: "RICE score (reach × impact × confidence ÷ effort)", titleFontSize: 13, titleColor: HEX.accent5, titleFontFace: "+mn-lt", barGapWidthPct: 35,
   });
   const lists = [
-    ["v1, built and live", C.accent1, "The loop: invite link, private balances, UPI pay, \u201CI have paid\u201D + payer confirms, reminders, splits, part payments, receipt scan"],
-    ["v2", C.accent3, "Itemised receipt splits, WhatsApp reminders, scan packs, recurring expenses"],
-    ["Cut on purpose", C.accent2, "Leaderboard of who pays fastest (shames people), write-off button, wallet. Evenly never holds money"],
+    ["v1, built and live", C.accent1, "Everything a group needs to go from bill to confirmed payment: the top 6, plus SMS sign-in, paying one person, part payments, notifications and receipt scan", 1.55],
+    ["v2", C.accent3, "WhatsApp reminders, itemised receipt splits, scan packs / trip pass", 1.0],
+    ["Cut on purpose (not scored)", C.accent2, "Leaderboard of who pays fastest: it shames people. Also no write-off button and no wallet", 1.25],
+    ["How I scored", C.accent5, "Reach and confidence are my estimates from research; effort is the days it took to build", 0.95],
   ];
-  lists.forEach(([h, col, body], i) => {
-    const y = 1.55 + i * 1.75;
-    card(s, 8.2, y, 4.5, 1.55);
-    s.addText(h, T({ x: 8.5, y: y + 0.15, w: 4.0, h: 0.4, fontSize: 16, bold: true, color: col, objectName: `v-h-${i}` }));
-    s.addText(body, T({ x: 8.5, y: y + 0.55, w: 4.0, h: 0.95, fontSize: 13, objectName: `v-b-${i}` }));
+  let ly = 1.45;
+  lists.forEach(([h, col, body, hh], i) => {
+    card(s, 8.3, ly, 4.4, hh, i === 3 ? C.background1 : C.background2);
+    s.addText([{ text: h, options: { bold: true, fontSize: 15, color: col, breakLine: true } }, { text: body, options: { fontSize: 13, paraSpaceBefore: 4 } }], T({ x: 8.55, y: ly + 0.12, w: 3.95, h: hh - 0.2, objectName: `v-${i}` }));
+    ly += hh + 0.15;
   });
-  s.addNotes(`I listed fifteen ideas and scored them with RICE, mostly on how much each one would move the settlement rate.
+  s.addNotes(`I listed fifteen ideas and scored fourteen of them with RICE, mostly on how much each one would move the settlement rate.
 
-Paying with UPI in two taps and the payer confirming came out on top, then the private reminders and the invite link. Things like itemised receipts and WhatsApp reminders went to v2.
+Paying with UPI in two taps and the payer confirming came out on top, then the private reminders and the invite link. Part payments scored lower, but they took half a day, so they went in too. Things like itemised receipts and WhatsApp reminders went to v2.
 
-And some I cut on purpose. No leaderboard of who pays fastest, because that just shames people. No write-off button. And no wallet: Evenly never touches the money.`);
+The fifteenth I cut without even scoring it: a leaderboard of who pays fastest. That just shames people. I also left out a write-off button, and there's no wallet. Evenly never touches the money.`);
 }
 
 // 11. The loop
 {
   const s = content("Solution", "The loop: from the bill to settled, without anyone asking");
-  const steps = [["Log once", "Type it or scan the receipt; split by who took part"], ["Friend opens link", "One code, no app. Sees only their own share"], ["App reminds", "Privately on day 3, 5 and 7, then it stops"], ["Pay with UPI", "Any UPI app opens with the exact amount"], ["Payer confirms", "Only then does it count as settled"]];
+  const steps = [["Log once", "Type it or scan the receipt; split by who took part"], ["Friend opens link", "One code, no app. Sees only their own share"], ["App reminds", "Privately on day 3, 5 and 7, then it stops"], ["Pay with UPI", "Any UPI app, full amount or just part of it for now"], ["Payer confirms", "Only then does it count as settled"]];
   const w = 2.2, gap = 0.275;
   steps.forEach(([h, b], i) => {
     const x = 0.6 + i * (w + gap);
@@ -341,7 +342,9 @@ And some I cut on purpose. No leaderboard of who pays fastest, because that just
   });
   s.addNotes(`Here's the loop I built.
 
-The payer logs the bill once, by typing it or scanning the receipt. Each friend gets a link, verifies with a one-time code, and sees only their own share. If they forget, Evenly reminds them privately on day three, five and seven, and then it stops. They pay from any UPI app. And only the person who was paid can mark it as received. That confirmation is the only thing that counts as settled.
+The payer logs the bill once, by typing it or scanning the receipt. Each friend gets a link, verifies with a one-time code, and sees only their own share. If they forget, Evenly reminds them privately on day three, five and seven, and then it stops. They pay from any UPI app.
+
+One small thing from research here. Akshat felt his colleague was partly waiting for his salary to come in. When you only have part of the money, you usually pay nothing and then forget about it. So before paying, you can change the amount and pay just some of it now. Evenly works out what's left and keeps reminding only for that. Nobody has to do the maths. And only the person who was paid can mark it as received. That confirmation is the only thing that counts as settled.
 
 Three rules I didn't bend: Evenly never holds money, nobody else sees who owes, and the AI only reads receipts. It never decides who pays or how to split.`);
 }
@@ -363,7 +366,7 @@ Let me show you how this works live.
 [LIVE DEMO, about 3.5 minutes. Switch to the browser in phone view.]
 1. As the payer: open a group, add a dinner. Scan a receipt, check the amount, split it equally. "I log it once, and Evenly works out every share."
 2. Open the invite link in a second window: "My friend sees who invited them but no amounts. They verify their number with a code, and now they only see their own share."
-3. Tap Pay with UPI, then "I have paid". "UPI opens with the exact amount. Reporting pauses the reminders."
+3. Tap Pay with UPI and show that you can edit the amount to pay part of it. Then "I have paid". "UPI opens with the amount filled in. If you can only pay some of it today, change it. Evenly keeps track of the rest. Reporting pauses the reminders."
 4. Back as the payer: confirm received. "Only I can mark it received. That's what counts as settled."
 5. Show the notifications settings: "If they forget, Evenly reminds them privately on days 3, 5 and 7, and then stops. I never have to ask."
 6. Open /admin for a few seconds: "And this is where I track the numbers, which I'll show you next."`);
@@ -396,11 +399,11 @@ It only goes up if three things go up together: more people join, groups come ba
 // 14. Scoreboard
 {
   const s = content("Metrics", "The scoreboard today (17 Dec, test groups left out)");
-  const big = [["5", "users onboarded", "joined a real group and are part of a shared expense"], ["1", "repeat group", "of 3 real groups with a shared expense"], ["18 Dec", "first settlement reading", "the rate counts expenses 7+ days old; the first ones get there tomorrow"]];
+  const big = [["5", "users onboarded", "joined a real group and are part of a shared expense"], ["1", "repeat group", "of 3 real groups with a shared expense"], ["Too early", "settlement rate", "it counts expenses at least 7 days old; the oldest here is from 11 Dec"]];
   big.forEach(([num, label, sub], i) => {
     const x = 0.6 + i * 4.1;
     card(s, x, 1.5, 3.85, 2.45);
-    s.addText(num, T({ x: x + 0.3, y: 1.65, w: 3.3, h: 1.0, fontSize: i === 2 ? 44 : 56, bold: true, color: C.accent1, fontFace: THEME.headFontFace, valign: "middle", objectName: `sb-n-${i}` }));
+    s.addText(num, T({ x: x + 0.3, y: 1.65, w: 3.3, h: 1.0, fontSize: i === 2 ? 40 : 56, bold: true, color: C.accent1, fontFace: THEME.headFontFace, valign: "middle", objectName: `sb-n-${i}` }));
     s.addText([{ text: label, options: { bold: true, fontSize: 17, color: C.text2, breakLine: true } }, { text: sub, options: { fontSize: 13, color: C.accent5 } }], T({ x: x + 0.3, y: 2.7, w: 3.3, h: 1.15, objectName: `sb-l-${i}` }));
   });
   s.addText("Group by group", T({ x: 0.6, y: 4.2, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.text2, objectName: "gbg-h" }));
@@ -422,7 +425,7 @@ It only goes up if three things go up together: more people join, groups come ba
 
 Five real people onboarded. And one group, The Trippers, has already come back and logged expenses on a second day.
 
-The settlement rate doesn't have a number yet, and that's by design. It only counts expenses that are at least seven days old, and the first ones cross that line tomorrow.
+The settlement rate doesn't have a number yet, and that's by design. It only counts expenses that are at least seven days old, and my oldest one is from the eleventh of December.
 
 But I can tell you what's happening group by group. The "<3" group is fully settled. The Trippers have about nine hundred and sixty rupees still open. And Doomsday has three thousand two hundred waiting, because the friend never joined.
 
@@ -464,7 +467,7 @@ So there are two places I'm losing groups. First, getting the second person in. 
   const S = (t, col) => ({ text: t, options: { fontSize: 14, bold: true, color: col } });
   const rows = [
     [H("Objective"), H("Key result"), H("Target"), H("Now")],
-    [O("O1. Friends pay back without anyone asking"), R("Settlement rate (payer-confirmed, 7 days)"), R("60%"), S("First reading 18 Dec", C.accent5)],
+    [O("O1. Friends pay back without anyone asking"), R("Settlement rate (payer-confirmed, 7 days)"), R("60%"), S("Too early: no expense is 7 days old yet", C.accent5)],
     [O(""), R("\u201CI have paid\u201D marked not received"), R("\u2264 5%"), S("0%  on track", C.accent1)],
     [O("O2. Groups make Evenly how they split"), R("Real users onboarded"), R("20"), S("5", C.accent2)],
     [O(""), R("Real groups with expenses on 2+ days"), R("5"), S("1", C.accent2)],
@@ -477,7 +480,7 @@ So there are two places I'm losing groups. First, getting the second person in. 
 
 Five users against a target of twenty. One repeat group against five. I haven't run the pricing test yet, and I've only had one proper feedback conversation.
 
-What's on track: no disputes at all, and three of the five groups got a second person in, which is exactly what I was aiming for. The settlement rate gets its first real number tomorrow.`);
+What's on track: no disputes at all, and three of the five groups got a second person in, which is exactly what I was aiming for. And the settlement rate is simply too early to measure yet.`);
 }
 
 // 17. Learned + experiment

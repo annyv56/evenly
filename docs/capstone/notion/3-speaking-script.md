@@ -12,7 +12,7 @@ Evenly is live, real groups are using it, and in the next fifteen minutes I'll t
 
 Let me start with two people I spoke to.
 
-Akshit paid for taxis and lunch on a work trip, and one colleague just didn't pay him back. He had to keep reminding him, and he said it made him feel embarrassed and awkward. But he had to do it.
+Akshat paid for taxis and lunch on a work trip, and one colleague just didn't pay him back. He had to keep reminding him, and he said it made him feel embarrassed and awkward. But he had to do it.
 
 Benazir has a friend who hasn't paid for a year. They reminded him two or three times, and then they just let it go, because asking again felt worse than losing the money.
 
@@ -38,7 +38,7 @@ Trips, where four people pay for different things and someone adds it all up lat
 
 The first and biggest insight surprised me a bit. Nobody struggles with the maths. Every single person who paid already had Splitwise or a UPI split.
 
-What hurts is asking again. Benazir stopped after two or three reminders. Mahima said by the third time it gets irritating. Akshit felt embarrassed.
+What hurts is asking again. Benazir stopped after two or three reminders. Mahima said by the third time it gets irritating. Akshat felt embarrassed.
 
 And from the other side, Yathin said if a friend presses a reminder at 2 AM, he'd think: this guy is not sleeping and expecting me to pay. So a reminder from a friend doesn't really fix it. It just moves the awkwardness to the other person.
 
@@ -78,21 +78,23 @@ That's the gap. And to be fair to them, they win on being already installed and 
 
 ## Slide 10 ·   (5:45)
 
-I listed fifteen ideas and scored them with RICE, mostly on how much each one would move the settlement rate.
+I listed fifteen ideas and scored fourteen of them with RICE, mostly on how much each one would move the settlement rate.
 
-Paying with UPI in two taps and the payer confirming came out on top, then the private reminders and the invite link. Things like itemised receipts and WhatsApp reminders went to v2.
+Paying with UPI in two taps and the payer confirming came out on top, then the private reminders and the invite link. Part payments scored lower, but they took half a day, so they went in too. Things like itemised receipts and WhatsApp reminders went to v2.
 
-And some I cut on purpose. No leaderboard of who pays fastest, because that just shames people. No write-off button. And no wallet: Evenly never touches the money.
+The fifteenth I cut without even scoring it: a leaderboard of who pays fastest. That just shames people. I also left out a write-off button, and there's no wallet. Evenly never touches the money.
 
-## Slide 11 ·   (6:25)
+## Slide 11 ·   (6:30)
 
 Here's the loop I built.
 
-The payer logs the bill once, by typing it or scanning the receipt. Each friend gets a link, verifies with a one-time code, and sees only their own share. If they forget, Evenly reminds them privately on day three, five and seven, and then it stops. They pay from any UPI app. And only the person who was paid can mark it as received. That confirmation is the only thing that counts as settled.
+The payer logs the bill once, by typing it or scanning the receipt. Each friend gets a link, verifies with a one-time code, and sees only their own share. If they forget, Evenly reminds them privately on day three, five and seven, and then it stops. They pay from any UPI app.
+
+One small thing from research here. Akshat felt his colleague was partly waiting for his salary to come in. When you only have part of the money, you usually pay nothing and then forget about it. So before paying, you can change the amount and pay just some of it now. Evenly works out what's left and keeps reminding only for that. Nobody has to do the maths. And only the person who was paid can mark it as received. That confirmation is the only thing that counts as settled.
 
 Three rules I didn't bend: Evenly never holds money, nobody else sees who owes, and the AI only reads receipts. It never decides who pays or how to split.
 
-## Slide 12 ·   (7:10)
+## Slide 12 ·   (7:20)
 
 These are the real screens. The invite shows who invited you, but no amounts until you verify your number. Then just your own share and one button.
 
@@ -101,12 +103,12 @@ Let me show you how this works live.
 [LIVE DEMO, about 3.5 minutes. Switch to the browser in phone view.]
 1. As the payer: open a group, add a dinner. Scan a receipt, check the amount, split it equally. "I log it once, and Evenly works out every share."
 2. Open the invite link in a second window: "My friend sees who invited them but no amounts. They verify their number with a code, and now they only see their own share."
-3. Tap Pay with UPI, then "I have paid". "UPI opens with the exact amount. Reporting pauses the reminders."
+3. Tap Pay with UPI and show that you can edit the amount to pay part of it. Then "I have paid". "UPI opens with the amount filled in. If you can only pay some of it today, change it. Evenly keeps track of the rest. Reporting pauses the reminders."
 4. Back as the payer: confirm received. "Only I can mark it received. That's what counts as settled."
 5. Show the notifications settings: "If they forget, Evenly reminds them privately on days 3, 5 and 7, and then stops. I never have to ask."
 6. Open /admin for a few seconds: "And this is where I track the numbers, which I'll show you next."
 
-## Slide 13 ·   (10:45)
+## Slide 13 ·   (10:50)
 
 So how do I know if it's working?
 
@@ -114,19 +116,19 @@ My North Star is the rupees settled within seven days, each week. And it only co
 
 It only goes up if three things go up together: more people join, groups come back, and more of the money actually gets paid.
 
-## Slide 14 ·   (11:15)
+## Slide 14 ·   (11:20)
 
 Here's where it stands today, leaving out my two test groups.
 
 Five real people onboarded. And one group, The Trippers, has already come back and logged expenses on a second day.
 
-The settlement rate doesn't have a number yet, and that's by design. It only counts expenses that are at least seven days old, and the first ones cross that line tomorrow.
+The settlement rate doesn't have a number yet, and that's by design. It only counts expenses that are at least seven days old, and my oldest one is from the eleventh of December.
 
 But I can tell you what's happening group by group. The "<3" group is fully settled. The Trippers have about nine hundred and sixty rupees still open. And Doomsday has three thousand two hundred waiting, because the friend never joined.
 
 On the guardrails, nothing is going wrong between friends so far: no disputes, nobody left a group.
 
-## Slide 15 ·   (12:00)
+## Slide 15 ·   (12:05)
 
 This is the group funnel.
 
@@ -134,15 +136,15 @@ Five real groups created. Three got a second person in. Two have more than one a
 
 So there are two places I'm losing groups. First, getting the second person in. In Doomsday, the person who paid logged three thousand two hundred rupees on their own, and the friend never opened the app. Second, coming back. That one is partly just time: most of these groups are less than a week old.
 
-## Slide 16 ·   (12:40)
+## Slide 16 ·   (12:45)
 
 These were my OKRs, and I'll be straight with you: I'm well short on most of them.
 
 Five users against a target of twenty. One repeat group against five. I haven't run the pricing test yet, and I've only had one proper feedback conversation.
 
-What's on track: no disputes at all, and three of the five groups got a second person in, which is exactly what I was aiming for. The settlement rate gets its first real number tomorrow.
+What's on track: no disputes at all, and three of the five groups got a second person in, which is exactly what I was aiming for. And the settlement rate is simply too early to measure yet.
 
-## Slide 17 ·   (13:10)
+## Slide 17 ·   (13:15)
 
 A few things real use has taught me.
 
@@ -152,7 +154,7 @@ But the one that worried me: not a single onboarded person has turned on phone n
 
 So my next experiment is to ask for notifications right after someone joins, and tell them why: you'll get a quiet reminder from the app, instead of a message from your friend. I'll measure how many turn it on and whether more money gets settled in seven days, and I'll watch that nobody leaves a group because of it.
 
-## Slide 18 ·   (13:55)
+## Slide 18 ·   (14:00)
 
 For go-to-market, I'm starting with the person who usually pays. They feel this the most, and they bring everyone else in with one link. Trips and colleague groups first, because that's where money actually went unpaid in my research.
 
@@ -160,7 +162,7 @@ The growth loop is simple. Someone logs a bill, friends pay without being asked.
 
 It's early, but there's a bit of that already: six friends were invited into real groups, four joined, and two of the five groups were started by someone other than me.
 
-## Slide 19 ·   (14:25)
+## Slide 19 ·   (14:30)
 
 On money. Logging, reminders and confirming stay free, and the friend who owes never pays anything.
 
@@ -168,7 +170,7 @@ The person who might pay is the organiser, for convenience. Something like a pac
 
 Honestly, the evidence is thin right now. One person liked the scan, but two people in my research said they wouldn't pay for anything more. So my next step isn't to build payments. It's to offer the scan pack to five organisers and see who actually pays.
 
-## Slide 20 ·   (14:55)
+## Slide 20 ·   (15:00)
 
 To close.
 
