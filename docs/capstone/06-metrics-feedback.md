@@ -33,7 +33,7 @@ Targets are proposals; set them to what you think is achievable, and report the 
 | | Organisers who actually paid | 1 | [FILL] |
 | | Feedback conversations (3 groups, 2+ people each) | 6 | [FILL] |
 
-**Qualitative signals tracked alongside:** answers to "who did the following up this time?" (want: "nobody, the app did"), whether a reminder felt pushy (P04, P09), and reasons someone didn't use Evenly when they could have. Logged in Admin → Outreach → feedback.
+**Qualitative signals tracked alongside:** answers to "who did the following up this time?" (want: "nobody, the app did"), whether a reminder felt pushy (P04, P09), and reasons someone didn't use Evenly when they could have.
 
 ## Scoreboard (as of [FILL: date and time])
 
@@ -80,7 +80,7 @@ Ask about what changed in how the group handles money, not what they think of th
 4. Was there a moment you didn't use Evenly when you could have? Why?
 5. Next time your group goes out, how will you split it?
 
-Record each answer in **Admin → Outreach → Add feedback** (it also counts the groups with 2+ people), then export the Feedback CSV.
+Note each answer next to the group it came from.
 
 ### Group 1: [FILL: group name]
 | Person | Role in the outing | What changed (their words) |

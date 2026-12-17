@@ -113,15 +113,9 @@ Numbers from Evenly's admin dashboard on 17 Dec 2026, with the two test groups (
 {mark("Admin → Groups")}
 
 {mark("Admin → Group health and week by week")}
-
-## 5. Acquisition log
-
-Every group approached to try Evenly, how they were reached, and how far each got. Exported from Admin → Outreach.
-
-[[FILL: paste the table from the Outreach CSV]]
 """
 
-raw = between(r2, "## Raw research notes").replace("## Raw research notes", "## 6. Raw research notes")
+raw = between(r2, "## Raw research notes").replace("## Raw research notes", "## 5. Raw research notes")
 
 head = "# Evenly: Capstone\n\n**Ananya Verma** · AI-First Product Management · December 2026 · Live: " + LINK + "\n\n"
 md_doc = head + "## 1. Research and interview log\n\n" + research + "\n" + ux + "\n## 3. North Star and OKRs\n\n" + nsm_okr + "\n" + metrics + "\n" + raw
@@ -159,7 +153,6 @@ def swap(m):
 
 
 body = re.sub(r"<p>📷 Screenshot: (.*?)</p>", swap, body)
-body = body.replace("[[FILL: paste the table from the Outreach CSV]]", '<span class="fill">[[FILL: paste the table from the Outreach CSV]]</span>')
 CSS = """
 @page { size: A4; margin: 15mm 14mm; }
 body { font: 10.5pt/1.5 Calibri, Carlito, Arial, sans-serif; color: #17302D; }

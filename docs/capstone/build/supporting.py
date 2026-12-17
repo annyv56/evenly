@@ -195,8 +195,7 @@ doc = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>Supporting art
 
 {page('<h2>6. Metric dashboards (admin, live data)</h2><p class="muted">Take these from the live admin dashboard after marking your own and test accounts, so only real groups are counted.</p>'
       + slot('admin-scoreboard.png', 'screenshot of Admin → Scoreboard (live)')
-      + slot('admin-funnel.png', 'screenshot of Admin → Funnel (live)')
-      + slot('admin-outreach.png', 'screenshot of Admin → Outreach (live)'))}
+      + slot('admin-funnel.png', 'screenshot of Admin → Funnel (live)'))}
 
 {page('<h2>6. Raw research notes</h2>' + fill(md(section('01-research.md', 'Conversation summaries'))))}
 </body></html>"""

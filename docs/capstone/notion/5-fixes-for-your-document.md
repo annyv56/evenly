@@ -73,4 +73,3 @@ The submission asks for these, and your document doesn't have them yet:
 - **North Star and OKR table:** paste the "North Star Metric" and "OKRs" sections from `2-okrs-metrics-raw-notes.md` (the actual numbers are now filled in).
 - **Features and prioritisation (RICE):** paste `4-features-and-prioritisation.md`.
 - **UX flow + prototype link + annotated screens:** the prototype link is https://evenly-azure.vercel.app. For the flow and annotated screens, the earlier Supporting Artifacts PDF has both (sections 4 and 5); a screenshot of those pages works.
-- **Acquisition log:** the Outreach CSV table with the one-line summary above it.

@@ -326,13 +326,7 @@ Numbers from Evenly's admin dashboard on 17 Dec 2026, with the two test groups (
 
 📷 Screenshot: Admin → Group health and week by week
 
-## 5. Acquisition log
-
-Every group approached to try Evenly, how they were reached, and how far each got. Exported from Admin → Outreach.
-
-[[FILL: paste the table from the Outreach CSV]]
-
-## 6. Raw research notes
+## 5. Raw research notes
 
 ### P01 · Benazir: friends and family group (7–10 people), monthly outings
 - **Outing:** a movie with tickets booked in advance, snacks, then dinner or lunch, at least once a month.

@@ -62,7 +62,7 @@ One idea per slide; details go in speaker notes.
 
 **17. Scoreboard today.** Users onboarded [FILL] · Repeat groups [FILL] · Settlement rate [FILL]%. Admin dashboard screenshot. Best leading indicator + one guardrail.
 
-**18. GTM and growth loop.** Start with organisers of trip and colleague groups → each expense invites every friend who owes → friends who had a good experience start their own groups. Show the habit loop from Step 7 and the acquisition log numbers [FILL].
+**18. GTM and growth loop.** Start with organisers of trip and colleague groups → each expense invites every friend who owes → friends who had a good experience start their own groups. Show the habit loop from Step 7.
 
 **19. Monetisation.** Core loop free; the friend who owes never pays; organisers pay for convenience (scan packs / trip pass). WTP test: [FILL: offered / paid]. Be honest: interviews suggest low willingness to pay.
 

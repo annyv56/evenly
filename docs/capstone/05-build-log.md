@@ -34,7 +34,7 @@
 | 14 Dec | Admin dashboard with the capstone scoreboard | Numbers could be inflated by test accounts or backdating | Admin marks test accounts/groups; days counted by entry date; only payer-confirmed money counts |
 | 14 Dec | Real SMS sign-in codes (Firebase) | Errors: "operation not allowed", then "billing not enabled" | Turned on Phone sign-in and India in Firebase; Blaze plan needed; error messages now show Firebase's code |
 | 14 Dec | Daily cap of 10 texts, extra texts allowed from admin | Codes shown on screen were counted as texts | Count only codes actually texted; texts from earlier tests recorded manually |
-| 14 Dec | Funnel, group health, acquisition log and feedback notes in admin | | |
+| 14 Dec | Funnel and group health in admin | | |
 | [FILL] | [FILL: anything after this] | | |
 
 ## Screenshots of the working product
@@ -42,7 +42,7 @@
 From `docs/screenshots/` in the repository:
 - Invite preview (no amounts) · Private balance · Pay with UPI · Reported, awaiting confirmation · Payer confirms · Add expense · Receipt scan review · Group page
 - Phone notification prompt and settings
-- Admin: Scoreboard · Funnel · Groups · Outreach · Sign-in texts
+- Admin: Scoreboard · Funnel · Groups · Sign-in texts
 
 [FILL: add 2–3 screenshots from the live app on your own phone]
 

@@ -67,12 +67,6 @@ Each group is marked as not started, healthy, one person doing everything, or do
 
 📷 [[FILL: screenshot of Admin → Groups]]
 
-### Outreach and feedback log
-
-Every group approached, its status, and feedback from its members.
-
-📷 [[FILL: screenshot of Admin → Outreach]]
-
 ## Raw research notes
 
 ### P01 · Benazir: friends and family group (7–10 people), monthly outings

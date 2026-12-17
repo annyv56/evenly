@@ -9,8 +9,6 @@
 
 **How I reach them:** through the person who usually pays in each group, in person or on WhatsApp. They feel the problem most and bring everyone else in with one invite link.
 
-**Proof of outreach:** Admin → Outreach lists every group approached (date, channel, outcome), exported as the acquisition log. [FILL: attach CSV or 2–3 screenshots of real messages, with names hidden]
-
 ## The pitch
 
 **What I say (20 seconds):** "You know how you always pay and then have to remind everyone? Put the bill in Evenly. It tells each friend their share, reminds them privately so you don't have to, and they pay you on UPI in two taps. It never touches the money."
@@ -44,16 +42,6 @@ flowchart LR
   E --> A
 ```
 
-## Acquisition log (tracked per group)
-
-From Admin → Outreach (export: Acquisition log CSV).
-
-| Groups approached | Signed up | More than one active member | Settled within 7 days |
-|---|---|---|---|
-| [FILL] | [FILL] | [FILL] | [FILL] |
-
-[FILL: paste the per-group table from the CSV]
-
 ## Churn plan: when a group drops back to one person logging everything
 
 Admin → Funnel → Group health flags these as **"One person logging"**.
@@ -74,7 +62,7 @@ Admin → Funnel → Group health flags these as **"One person logging"**.
 
 ## Willingness-to-pay test and results
 
-**Test (no new build needed):** I message the organiser of each active group (Admin → Groups) after they've logged a few expenses: *"Receipt scans will cost ₹19 for 10. Want to keep scanning for your group? Here's the UPI link."* The link goes to my own UPI ID. If they pay, I record it in Admin → Outreach and they keep scanning.
+**Test (no new build needed):** I message the organiser of each active group (Admin → Groups) after they've logged a few expenses: *"Receipt scans will cost ₹19 for 10. Want to keep scanning for your group? Here's the UPI link."* The link goes to my own UPI ID. If they pay, they keep scanning.
 **Why test it at all:** the interviews point against paying. P04 said nothing is missing and wouldn't pay (*"That's nothing… I don't think it's anything"*), and P01 said nothing more is needed. Both are people in close groups who settle fast. So the offer goes only to organisers of active groups (like P05), the people who carry the work.
 **Measures:** people offered → tapped/replied → actually paid. Reported as what they **did**, not what they said.
 **Honesty:** real price, real payment, real value delivered; refund anyone who asks.

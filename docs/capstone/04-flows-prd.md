@@ -52,7 +52,7 @@
 - Pay with UPI (intent link + copy UPI ID); "I have paid", including part payments and "pay everything to one person".
 - Payer confirms or says "not received"; only confirmed payments count as settled.
 - Reminders on days 3, 5, 7 only; in-app inbox and free phone notifications.
-- Admin dashboard: scoreboard, funnel, group health, acquisition log, feedback notes.
+- Admin dashboard: scoreboard, funnel, group health.
 
 **Success metrics.** Users onboarded, repeat groups (expenses on 2+ days), settlement rate within 7 days (by value, confirmed by the payer), as defined in Step 2. Guardrails in Step 6.
 
