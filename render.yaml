@@ -40,15 +40,16 @@ services:
         value: "2"
       - key: OTP_IP_LIMIT_PER_HOUR
         value: "100"
-      # Demo mode: sign-in codes shown on screen, notifications in the app only. Test data only.
+      # How sign-in codes are sent. Set it in the Render dashboard, not here, so a Blueprint sync never changes it:
+      #   firebase = real text messages (needs the FIREBASE_* values below)
+      #   screen   = demo only: the code is shown on screen and phone ownership is NOT verified
       - key: OTP_PROVIDER
-        value: screen
+        sync: false
       - key: NOTIFICATION_PROVIDER
         value: inapp
       - key: DEMO_MODE
         value: "true"
-      # Real SMS codes with Firebase Phone Auth: set OTP_PROVIDER=firebase in the dashboard and fill these
-      # in (Firebase console > Project settings > Your apps). See docs/HOSTING.md, "Real SMS sign-in".
+      # Firebase Phone Auth values (Firebase console > Project settings > Your apps). See docs/HOSTING.md, "Real SMS sign-in".
       - key: FIREBASE_PROJECT_ID
         sync: false
       - key: FIREBASE_API_KEY
