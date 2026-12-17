@@ -29,7 +29,7 @@ One idea per slide; details go in speaker notes.
 **1. Title.** Evenly: keeping money between friends settled. *[FILL: your name, cohort, date] · Live: [FILL: link]*
 
 **2. The problem in one moment.** One person pays. Everyone says "I'll send it later". Then the payer has to ask again.
-*"That made me feel embarrassed and awkward, but I had to do it."* (Akshit)
+*"That made me feel embarrassed and awkward, but I had to do it."* (Akshat)
 
 **3. Research.** [FILL: 30] conversations across [FILL] groups: payers, people who owe, trips, colleagues, friend groups. Each traced one real recent outing from the bill to the money.
 
@@ -76,7 +76,7 @@ One idea per slide; details go in speaker notes.
 
 | Time | Show | Say (short version) |
 |---|---|---|
-| 0:00–0:45 | Slides 1–2 | Who you are; the one moment the product is about; Akshit's quote |
+| 0:00–0:45 | Slides 1–2 | Who you are; the one moment the product is about; Akshat's quote |
 | 0:45–4:30 | Slides 3–9 | How you researched, the money map, three insights with quotes, the personas, what argues against you, the problem statement |
 | 4:30–6:00 | Slides 10–11 | Competitors and the gap; how 15 ideas became v1 with RICE; what you cut and why |
 | 6:00–6:45 | Slide 12 | The loop in one sentence |
@@ -92,7 +92,7 @@ Rehearse once with a timer. If you run long, shorten the research section, not t
 | Question | Answer (in your words) |
 |---|---|
 | "Google Pay already has split and a reminder button. Why Evenly?" | Their reminder is pressed by the payer, so asking is still on the payer, and the friend knows it (Yathin's 2 AM quote). Evenly's reminders are scheduled and private, and work across any UPI app in the same group. |
-| "Two interviewees said they don't need anything. Isn't that a problem?" | Yes, for tight groups. That's why the segment is groups with occasional members, trips and colleagues, where money actually went unpaid (Benazir's year-old debt, Akshit's colleague). |
+| "Two interviewees said they don't need anything. Isn't that a problem?" | Yes, for tight groups. That's why the segment is groups with occasional members, trips and colleagues, where money actually went unpaid (Benazir's year-old debt, Akshat's colleague). |
 | "Why would someone open a separate web app?" | They don't install anything: a link, one code, then UPI opens with the amount. The risk is real; the funnel shows how many invited friends open and verify: [FILL]. |
 | "Isn't an automatic reminder just as awkward?" | It's less personal, but P09 prefers one reminder over several. That's a planned test: 1 vs 3 reminders, watching settlement rate and people leaving groups. |
 | "How do you know payments really happened?" | Only the person who was paid can confirm. "I have paid" alone doesn't count. Evenly never moves money. |

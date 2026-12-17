@@ -20,7 +20,7 @@ Each question traces one specific recent outing, from the bill to what happened 
 |---|---|---|---|---|---|
 | P01 | Benazir | Friends and family (common friends with her husband), 7–10 people, monthly outings | Paid | Transcript | [FILL] |
 | P02 | Mahima, 26 | Trip group: Delhi to Mussoorie, 4–5 friends | In a group where one person paid upfront | Transcript | [FILL] |
-| P03 | Akshit | Colleagues on a client trip to Mumbai (3); college trip group (5) | Paid (colleagues); owed (college) | Transcript | [FILL] |
+| P03 | Akshat | Colleagues on a client trip to Mumbai (3); college trip group (5) | Paid (colleagues); owed (college) | Transcript | [FILL] |
 | P04 | Yathin | Weekend friend group; also a friend's friend group | Owes and follows; paid once (movie) | Transcript | [FILL] |
 | P05 | [FILL: name or role] | Organises outings for 8–10 friends | Pays upfront | Notes | [FILL] |
 | P06 | [FILL] | Joins outings organised by friends | Owes | Notes | [FILL] |
@@ -49,7 +49,7 @@ Each question traces one specific recent outing, from the bill to what happened 
 - **Cash:** when someone pays cash, people later don't remember how much; on mountain trips with no internet, cash gets used *(paraphrased)*.
 - **Tools:** Splitwise; plans to try Paytm's new split. Wants to open the app and enter the amount without extra screens *(paraphrased, transcript unclear)*.
 
-**P03 · Akshit: colleagues on a client trip (3 people); college trips (5 people)**
+**P03 · Akshat: colleagues on a client trip (3 people); college trips (5 people)**
 - **Outing:** a client meeting in Mumbai with 2 colleagues: taxis and lunch. He mostly paid and added it to a Splitwise group; equal split.
 - **Logging later:** a colleague noted expenses in his notes app *"and then when we get back in the hotel in the evening… he used to like upload all the bills together."* Bills weren't checked: *"just from like mutual understanding."*
 - **What happened to the money:** one colleague *"needed multiple reminders."* Why: *"They simply avoid it"*; he also guesses salary arriving late.
@@ -95,7 +95,7 @@ Each question traces one specific recent outing, from the bill to what happened 
 - Finds repeated reminders uncomfortable; would rather get one discreet reminder than several group notifications.
 
 ### Same money, different memories
-No group yet has two people interviewed. [FILL: interview a second person from one group, e.g. the colleague Akshit had to remind, or a member of Benazir's group.]
+No group yet has two people interviewed. [FILL: interview a second person from one group, e.g. the colleague Akshat had to remind, or a member of Benazir's group.]
 
 ### Note on method
 Some questions suggested the answer ("I believe that was very awkward, right?", "Did it make you feel very uncomfortable, very awkward?"), and in P04 the interviewer described Google Pay's manual reminder button before Yathin reacted to it. The quotes above were chosen to avoid relying on those prompts; future interviews should ask "How did that feel?" without offering a word.
@@ -142,13 +142,13 @@ Some questions suggested the answer ("I believe that was very awkward, right?", 
 
 ## Persona 1: Rohan, the organiser who pays
 
-*"That made me feel embarrassed and awkward, but I had to do it."* (Akshit)
+*"That made me feel embarrassed and awkward, but I had to do it."* (Akshat)
 
 **Profile**
 - 26, working professional in a metro city
 - The organiser of a group of 8–10 friends; also travels for work with colleagues
 - Usually the one who books the table, the tickets or the cab, and pays the bill
-- Built from: Benazir, Mahima, Akshit, P05, P08
+- Built from: Benazir, Mahima, Akshat, P05, P08
 
 **A typical moment**
 Rohan pays ₹4,800 for dinner for eight. That night he adds it to Splitwise and posts the total in the WhatsApp group. Five friends pay within two days. Two don't. A few days later he messages them, and one pays. A week after that he has to decide whether to ask the last friend a third time. Usually he doesn't, and the money is written off.
@@ -186,7 +186,7 @@ Rohan pays ₹4,800 for dinner for eight. That night he adds it to Splitwise and
 - 24, joins plans that others organise: "I'm not an initiator, actually" (Yathin)
 - Part of a close friend group and a few looser ones (a friend's friends, colleagues)
 - Means to pay back, and usually does, but doesn't think about it until someone reminds him
-- Built from: Yathin, P06, P09, and Benazir and Akshit on the occasions they owed money
+- Built from: Yathin, P06, P09, and Benazir and Akshat on the occasions they owed money
 
 **A typical moment**
 After a movie, a friend adds Kabir to a PhonePe split. He pays the same evening because the pay button is right there. A week later a ₹150 Google Pay request from a trip lands among thirty other notifications and he forgets it. When a reminder finally comes, he can tell his friend pressed it, and he feels a little embarrassed.

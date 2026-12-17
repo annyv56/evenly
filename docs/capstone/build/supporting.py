@@ -54,7 +54,7 @@ LOG = [
      "Close friends pay in 2–3 days; an occasional member never paid in a year, and she stopped asking"),
     ("P02", "Mahima", "Payer on a trip", "Delhi–Mussoorie trip, 4–5 friends",
      "Asking was fine twice, irritating by the third time; splits only among those who took part"),
-    ("P03", "Akshit", "Payer (work) and owed (college)", "Colleagues on a client trip; college trip group",
+    ("P03", "Akshat", "Payer (work) and owed (college)", "Colleagues on a client trip; college trip group",
      "A colleague needed repeated reminders; asking felt embarrassing; wants the app to keep reminding"),
     ("P04", "Yathin", "Owes (follower); paid once", "Weekend friend group",
      "A payer-pressed reminder feels pushy; pays from the UPI app's own button; several payers cause arguments"),
@@ -177,7 +177,7 @@ doc = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>Supporting art
 {page('''<h2>2. Screenshots from user conversations</h2>
 <p class="muted">Add 2–3 screenshots of calls or chats, with the person's permission. Blur phone numbers and anything private.</p>
 ''' + slot('conversation-1.png', 'screenshot 1, e.g. the call with Benazir (P01)') + '''
-''' + slot('conversation-2.png', 'screenshot 2, e.g. the call with Akshit (P03)') + '''
+''' + slot('conversation-2.png', 'screenshot 2, e.g. the call with Akshat (P03)') + '''
 ''' + slot('conversation-3.png', 'screenshot 3, e.g. the call with Yathin (P04)') + '''''')}
 
 {page('<h2>3. Competitor analysis</h2>' + fill(md(section('02-problem.md', 'Competitor analysis'))))}

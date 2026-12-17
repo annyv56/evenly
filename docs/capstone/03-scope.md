@@ -12,7 +12,7 @@ Replace "Insight #" with the numbered insights from Step 1 (or the quote that dr
 | 4 | **Invite by link, verified with a one-time code:** the friend joins without creating an account or password | Insight 2: people who owe won't install another app (P06) or use *"an additional app"* (P04) | Built |
 | 5 | **Private balances:** each person sees only what they owe or are owed; no group leaderboard | Payers protect the relationship (P01); no public list of who owes (P05, P09) | Built |
 | 6 | **Equal, exact and multi-payer splits** with paise-exact rounding | Insight 3: splits by who took part (P02, P07); several payers on a trip (P04, P08); equal stays the default (P01) | Built |
-| 7 | **Part payments:** pay some now, the rest stays owed and reminders continue | Second-hand: salary arriving late (Akshit) [FILL: confirm] | Built |
+| 7 | **Part payments:** pay some now, the rest stays owed and reminders continue | Second-hand: salary arriving late (Akshat) [FILL: confirm] | Built |
 | 8 | **Receipt scan with AI**, reviewed by a person before saving | Insight 3: bills added later, all together (P03, P08); small ones forgotten (P05) | Built |
 | 9 | **"Pay everything to one person"** in one report | Insight 3: several bills and payers on one trip (P04, P08) | Built |
 | 10 | **Phone notifications** (free, no app install) | Insight 1: P03 asked for automatic reminders; requests buried among notifications (P06) | Built |
@@ -64,7 +64,7 @@ Reach = people affected per month in the test groups; Impact 0.25–3 on the sco
 - **Evenly asks, not the payer.** The app sends private reminders to the person who owes: a gentle one on day 3, "still pending" on day 5, and a final one on day 7. Then it **stops**. No escalation, no daily nagging.
 - **Only the two people involved see it.** No group-wide "X owes Y" messages, no rankings, no notifications to other members.
 - **Reporting is not settling.** "I have paid" pauses reminders; only the person who was paid can confirm. If they say it didn't arrive, reminders resume at the next checkpoint without catching up.
-- **Why here:** three reminders over a week is enough for "I forgot" (Benazir's and Akshit's payers stopped or felt awkward after 2–3 asks) without becoming chasing. After day 7 the balance stays visible, but it's between friends again.
+- **Why here:** three reminders over a week is enough for "I forgot" (Benazir's and Akshat's payers stopped or felt awkward after 2–3 asks) without becoming chasing. After day 7 the balance stays visible, but it's between friends again.
 
 Reminder wording (as built):
 - Day 3: *"Your share of ₹X to [name] is still pending. You can review the details and settle whenever you're ready."*

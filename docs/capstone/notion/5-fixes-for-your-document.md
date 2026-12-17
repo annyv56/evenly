@@ -37,7 +37,6 @@ They still say "(notes)". Replace each heading:
 
 - **Persona 1, "Built from":** change **"Neel"** to **"Neelam"**.
 - **"From the conversations some Evidences:"** change to **"From the conversations"**.
-- **Akshat vs Akshit:** your document says Akshat, so I've used Akshat in the deck and script too. If it's actually Akshit, change it everywhere.
 
 ## 5. Add the part-payment finding
 

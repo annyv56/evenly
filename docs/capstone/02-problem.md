@@ -11,8 +11,8 @@
 | What groups use today | What breaks (from research) | What Evenly does differently |
 |---|---|---|
 | Google Pay split + WhatsApp message | Works in close groups (paid in 2–3 days), but when someone ignores it, the payer has to ask again and gives up: *"We felt uncomfortable doing that again and again."* (Benazir) | No request from the payer; Evenly reminds privately on days 3, 5 and 7, then stops |
-| Splitwise | Does the maths in a few taps, but *"getting payments from the other person"* is still the payer's job (Akshit); extra screens before adding an expense (Mahima, unclear transcript) | The reminding is done by the app; the friend who owes joins from a link with one code and pays in two taps with UPI |
-| Notes app, then add it all later | Expenses added hours or days later; nobody checks the bill (Akshit) | Receipt scan turns a photo into a draft; the expense date can be set to when it happened |
+| Splitwise | Does the maths in a few taps, but *"getting payments from the other person"* is still the payer's job (Akshat); extra screens before adding an expense (Mahima, unclear transcript) | The reminding is done by the app; the friend who owes joins from a link with one code and pays in two taps with UPI |
+| Notes app, then add it all later | Expenses added hours or days later; nobody checks the bill (Akshat) | Receipt scan turns a photo into a draft; the expense date can be set to when it happened |
 | Cash | Nobody remembers how much later (Mahima) | Any payment, cash included, can be reported and confirmed by the person who was paid |
 
 ## Competitor analysis
