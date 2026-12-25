@@ -565,6 +565,46 @@ The person who might pay is the organiser, for convenience. Something like a pac
 Honestly, the evidence is thin right now. One person liked the scan, but two people in my research said they wouldn't pay for anything more. So my next step isn't to build payments. It's to offer the scan pack to five organisers and see who actually pays.`);
 }
 
+// 19b. Guardrails (showcase version only: SHOWCASE=1)
+if (process.env.SHOWCASE) {
+  pres.addSection({ title: "Guardrails" });
+  const s = content("Guardrails", "Guardrails: what Evenly will never do");
+  const rules = [
+    ["Never holds money", "UPI goes straight from one friend to another"],
+    ["No one sees anyone else's balance", "No public lists, rankings or leaderboard"],
+    ["No amounts before a friend verifies", "A forwarded link gives nothing away"],
+    ["Reminders are capped", "Days 3, 5 and 7 at 10 AM, then they stop. No late fees"],
+    ["Only the payer confirms", "No fake settlements, nothing written off"],
+    ["The AI only reads receipts", "Never decides the split, never saves on its own, never makes up a value"],
+  ];
+  s.addText("Rules the product never breaks", T({ x: 0.6, y: 1.4, w: 7.2, h: 0.45, fontSize: 17, bold: true, color: C.accent1, objectName: "gr-h1" }));
+  rules.forEach(([h, b], i) => {
+    const y = 1.95 + i * 0.78;
+    s.addShape(pres.shapes.OVAL, { x: 0.6, y: y + 0.12, w: 0.22, h: 0.22, fill: { color: C.accent1 }, line: { type: "none" }, objectName: `gr-dot-${i}` });
+    s.addText([{ text: h, options: { bold: true, color: C.text2, breakLine: true } }, { text: b, options: { fontSize: 13, color: C.accent5 } }], T({ x: 1.0, y, w: 6.8, h: 0.72, fontSize: 15, objectName: `gr-r-${i}` }));
+  });
+  card(s, 8.1, 1.4, 4.6, 5.2, C.background2);
+  s.addText([
+    { text: "Numbers that warn me", options: { bold: true, fontSize: 17, color: C.text2, breakLine: true } },
+    { text: "(25 Dec)", options: { fontSize: 12, color: C.accent5, breakLine: true } },
+    { text: "0", options: { bold: true, fontSize: 28, color: C.accent1, fontFace: THEME.headFontFace, paraSpaceBefore: 8, breakLine: true } },
+    { text: "\u201CI have paid\u201D marked not received (of 5)", options: { fontSize: 13, breakLine: true } },
+    { text: "0", options: { bold: true, fontSize: 28, color: C.accent1, fontFace: THEME.headFontFace, paraSpaceBefore: 6, breakLine: true } },
+    { text: "people left a group", options: { fontSize: 13, breakLine: true } },
+    { text: "0", options: { bold: true, fontSize: 28, color: C.accent1, fontFace: THEME.headFontFace, paraSpaceBefore: 6, breakLine: true } },
+    { text: "expenses deleted late", options: { fontSize: 13, breakLine: true } },
+    { text: "3", options: { bold: true, fontSize: 28, color: C.accent2, fontFace: THEME.headFontFace, paraSpaceBefore: 6, breakLine: true } },
+    { text: "amounts unpaid after all 3 reminders: Evenly stops there", options: { fontSize: 13 } },
+  ], T({ x: 8.4, y: 1.55, w: 4.0, h: 4.95, objectName: "gr-nums" }));
+  s.addNotes(`Before I close, I want to talk about guardrails, because this product sits between friends and money.
+
+The rules first. Evenly never holds money. Nobody sees anyone else's balance. A friend sees no amounts until they verify. Reminders are capped at three, then they stop. Only the person who was paid can confirm. And the AI only reads receipts.
+
+Then the numbers I watch. Not-received reports: zero of five. People who left a group: zero. Late deletions: zero. And three amounts are unpaid after all three reminders, and for those Evenly doesn't chase any further.
+
+If any of the first three start going up, Evenly is causing friction between friends, and that matters more to me than the settlement rate.`);
+}
+
 // 20. Close
 pres.addSection({ title: "Close" });
 {
