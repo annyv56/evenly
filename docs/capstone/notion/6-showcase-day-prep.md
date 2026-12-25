@@ -54,15 +54,17 @@ Talk from the speaker notes. This table is only to keep time. If you're behind a
 
 ## 4. Numbers to know without looking
 
-These are from 17 Dec. **[[NEW]]** marks the ones to update with today's data.
+From the admin export on 25 Dec. They include your two small test groups; if asked, say so, and that those hold very little of the money.
 
 - 19 people spoken to; 9 in depth.
-- 5 real users onboarded **[[NEW]]**. 5 real groups **[[NEW]]**; 2 of them started by friends, not you.
-- 6 friends invited, 4 joined **[[NEW]]**.
-- 1 repeat group, The Trippers **[[NEW]]**.
-- Settlement rate within 7 days: **[[NEW]]**. On 17 Dec it was too early, because no expense was 7 days old yet.
-- 0 disputes, 0 people left a group **[[NEW]]**.
-- 0 of 5 turned on notifications **[[NEW]]**.
+- 8 users onboarded. 9 groups; at least 2 started by friends, not you.
+- 10 friends invited, 7 joined. 5 of 9 groups got a second person within 48 hours.
+- 1 repeat group: The Trippers.
+- **Settlement rate: 17.9%.** ₹1,288 of ₹7,204 owed on expenses 7+ days old was confirmed within 7 days.
+- 7 of 10 friends tapped "I have paid" within 3 days. People are willing; the money gets stuck where friends never joined, or the payer hasn't confirmed yet.
+- 9 reminders sent; 3 amounts still unpaid after all 3. Evenly never chases further.
+- 0 disputes (of 5 reviewed), 0 people left a group, 0 late deletions.
+- 0 of 8 turned on notifications.
 - Reminders go out at 10 AM India time, on days 3, 5 and 7, and then stop.
 
 ## 5. Q&A: likely questions and short answers
@@ -118,21 +120,27 @@ Invite links get forwarded. Without the code, anyone holding the link could see 
 It fills in a draft and never saves on its own. The person checks every value. One user tried it and liked how easy it was. I don't have an accuracy number yet.
 
 **"What would you change in the UX?"**
-Ask for notifications right after someone joins, and say why: "you'll get a quiet reminder from the app instead of a message from your friend." 0 of 5 turned them on, so that's my next experiment.
+Ask for notifications right after someone joins, and say why: "you'll get a quiet reminder from the app instead of a message from your friend." 0 of 8 turned them on, so that's my next experiment.
 
 ### Metrics (10%)
+
+**"17.9% is far from your 60% target. What does that mean?"**
+The friends are paying: 7 of 10 said "I have paid" within 3 days. The gap is the friends who never joined, and payments the payer hasn't confirmed yet. So the fix is getting the second person in and reminding the payer to confirm, not more reminders to friends.
+
+**"Are test groups in these numbers?"**
+Yes, my two small test groups. They hold very little of the money, so they barely move the numbers.
 
 **"Why ₹ settled within 7 days as the North Star?"**
 It's the value: money back without asking. It only counts when the person who was paid confirms it. Saying "I have paid" isn't enough, and deleting an expense doesn't help.
 
 **"Your numbers are tiny. What do they tell you?"**
-They're signals, not proof. They show where I lose groups: getting the second person in, and coming back. Doomsday is the example: ₹3,200 logged, and the friend never joined.
+They're signals, not proof. But they already show something: 7 of 10 friends said "I have paid" within 3 days, yet only 17.9% of the money was confirmed in 7 days. So people are willing; the money gets stuck where a friend never joined, or the payer hasn't confirmed.
 
 **"You missed most of your OKRs. Why?"**
 I set them before I knew how slow it is to get a whole group in, not just one person. I'd keep the targets, but give them a longer window.
 
 **"What's your guardrail?"**
-Disputes and people leaving groups. If reminders annoy people, that's where it shows. Both are at zero so far.
+Disputes and people leaving groups. If reminders annoy people, that's where it shows. Both are at zero so far, after 9 reminders.
 
 ### GTM and money (10% + 10%)
 

@@ -398,16 +398,16 @@ It only goes up if three things go up together: more people join, groups come ba
 
 // 14. Scoreboard
 {
-  const s = content("Metrics", "The scoreboard today (17 Dec, test groups left out)");
-  const big = [["5", "users onboarded", "joined a real group and are part of a shared expense"], ["1", "repeat group", "of 3 real groups with a shared expense"], ["Too early", "settlement rate", "it counts expenses at least 7 days old; the oldest here is from 11 Dec"]];
+  const s = content("Metrics", "The scoreboard today (25 Dec)");
+  const big = [["8", "users onboarded", "joined a group and are part of a shared expense"], ["1", "repeat group", "logged expenses on 2+ different days"], ["17.9%", "settlement rate", "\u20B91,288 of \u20B97,204 owed on expenses 7+ days old, confirmed within 7 days"]];
   big.forEach(([num, label, sub], i) => {
     const x = 0.6 + i * 4.1;
     card(s, x, 1.5, 3.85, 2.45);
-    s.addText(num, T({ x: x + 0.3, y: 1.65, w: 3.3, h: 1.0, fontSize: i === 2 ? 40 : 56, bold: true, color: C.accent1, fontFace: THEME.headFontFace, valign: "middle", objectName: `sb-n-${i}` }));
+    s.addText(num, T({ x: x + 0.3, y: 1.65, w: 3.3, h: 1.0, fontSize: 56, bold: true, color: C.accent1, fontFace: THEME.headFontFace, valign: "middle", objectName: `sb-n-${i}` }));
     s.addText([{ text: label, options: { bold: true, fontSize: 17, color: C.text2, breakLine: true } }, { text: sub, options: { fontSize: 13, color: C.accent5 } }], T({ x: x + 0.3, y: 2.7, w: 3.3, h: 1.15, objectName: `sb-l-${i}` }));
   });
-  s.addText("Group by group", T({ x: 0.6, y: 4.2, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.text2, objectName: "gbg-h" }));
-  const groups = [["<3", "Fully settled", C.accent1], ["The Trippers", "Came back on a 2nd day · \u20B9966 still open", C.accent3], ["Doomsday", "\u20B93,200 waiting: the friend never joined", C.accent2]];
+  s.addText("Where the money stands", T({ x: 0.6, y: 4.2, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.text2, objectName: "gbg-h" }));
+  const groups = [["7 of 10", "friends tapped \u201CI have paid\u201D within 3 days", C.accent1], ["Only 17.9%", "of the money is confirmed by the payer in 7 days", C.accent3], ["3 amounts", "still unpaid after all 3 reminders", C.accent2]];
   groups.forEach(([g, st, col], i) => {
     const y = 4.65 + i * 0.62;
     s.addShape(pres.shapes.OVAL, { x: 0.6, y: y + 0.14, w: 0.24, h: 0.24, fill: { color: col }, line: { type: "none" }, objectName: `gdot-${i}` });
@@ -416,20 +416,21 @@ It only goes up if three things go up together: more people join, groups come ba
   card(s, 8.1, 4.2, 4.6, 2.35, C.background2);
   s.addText([
     { text: "Guardrails", options: { bold: true, fontSize: 16, color: C.text2, breakLine: true } },
-    { text: "0 \u201Cnot received\u201D disputes", options: { bullet: true, breakLine: true } },
+    { text: "0 \u201Cnot received\u201D disputes (of 5 reviewed)", options: { bullet: true, breakLine: true } },
     { text: "0 people left a group", options: { bullet: true, breakLine: true } },
     { text: "0 expenses deleted late", options: { bullet: true, breakLine: true } },
-    { text: "3 private reminders sent, none ignored to the end", options: { bullet: true } },
+    { text: "9 private reminders sent", options: { bullet: true } },
   ], T({ x: 8.4, y: 4.35, w: 4.1, h: 2.1, fontSize: 14, paraSpaceAfter: 3, objectName: "guardrails" }));
-  s.addNotes(`Here's where it stands today, leaving out my two test groups.
+  s.addText("Admin export, 25 Dec. It includes my two small test groups, which hold very little of the money.", T({ x: 0.6, y: 6.6, w: 7.3, h: 0.35, fontSize: 11, color: C.accent5, objectName: "sb-note" }));
+  s.addNotes(`Here's where it stands today. These numbers come straight from my admin dashboard, and they include my two small test groups, which hold very little of the money.
 
-Five real people onboarded. And one group, The Trippers, has already come back and logged expenses on a second day.
+Eight people onboarded. And one group, The Trippers, has come back and logged expenses on a second day.
 
-The settlement rate doesn't have a number yet, and that's by design. It only counts expenses that are at least seven days old, and my oldest one is from the eleventh of December.
+The settlement rate finally has a number: seventeen point nine percent. Of about seven thousand two hundred rupees owed on expenses that are at least a week old, around twelve hundred and ninety was confirmed paid within seven days.
 
-But I can tell you what's happening group by group. The "<3" group is fully settled. The Trippers have about nine hundred and sixty rupees still open. And Doomsday has three thousand two hundred waiting, because the friend never joined.
+That's low, but look at what sits underneath it. Seven out of ten friends said "I have paid" within three days. So people are willing to pay. The money gets stuck in two places: friends who never joined the group, and payments the payer still hasn't confirmed.
 
-On the guardrails, nothing is going wrong between friends so far: no disputes, nobody left a group.`);
+On the guardrails, nothing is going wrong between friends: no disputes, nobody left a group, nothing deleted late. Nine reminders went out, and three amounts are still unpaid after all three. Those I don't chase any further.`);
 }
 
 // 15. Funnel
@@ -444,18 +445,20 @@ On the guardrails, nothing is going wrong between friends so far: no disputes, n
     valGridLine: { style: "none" }, catGridLine: { style: "none" }, showLegend: false,
     showTitle: true, title: "Real groups at each step (17 Dec)", titleFontSize: 13, titleColor: HEX.accent5, titleFontFace: "+mn-lt", barGapWidthPct: 40,
   });
-  const drops = [["Getting the second person in", "2 of 5 groups never got one. In Doomsday the payer logged \u20B93,200 alone; the friend never opened the app."], ["Coming back", "Only The Trippers so far. Partly time: most groups are under a week old."]];
+  const drops = [["Getting the second person in", "2 of 5 groups never got one. In Doomsday the payer logged \u20B93,200 alone; the friend never opened the app."], ["Coming back", "Only The Trippers so far. Groups come back at the next outing, so this one needs weeks, not days."]];
   drops.forEach(([h, b], i) => {
     const y = 1.55 + i * 2.15;
     card(s, 8.1, y, 4.6, 1.95);
     s.addText([{ text: h, options: { bold: true, fontSize: 17, color: C.accent2, breakLine: true } }, { text: b, options: { fontSize: 14, paraSpaceBefore: 6 } }], T({ x: 8.4, y: y + 0.2, w: 4.0, h: 1.6, objectName: `drop-${i}` }));
   });
-  s.addText("Invited friends: 4 of 6 joined a real group.", T({ x: 8.1, y: 6.0, w: 4.6, h: 0.5, fontSize: 14, color: C.accent5, objectName: "invited" }));
-  s.addNotes(`This is the group funnel.
+  s.addText("By 25 Dec: 9 groups, 5 got a second person within 48 hours; 7 of 10 invited friends joined.", T({ x: 8.1, y: 5.95, w: 4.6, h: 0.65, fontSize: 13, color: C.accent5, objectName: "invited" }));
+  s.addNotes(`This is the group funnel as it stood on the seventeenth.
 
 Five real groups created. Three got a second person in. Two have more than one active member, and only one has come back on another day.
 
-So there are two places I'm losing groups. First, getting the second person in. In Doomsday, the person who paid logged three thousand two hundred rupees on their own, and the friend never opened the app. Second, coming back. That one is partly just time: most of these groups are less than a week old.`);
+So there are two places I'm losing groups. First, getting the second person in. In Doomsday, the person who paid logged three thousand two hundred rupees on their own, and the friend never opened the app. Second, coming back. Groups only come back at their next outing, so that one takes weeks, not days.
+
+Since this chart, it's grown a bit: nine groups now, five of them got a second person in within forty-eight hours, and seven of ten invited friends have joined.`);
 }
 
 // 16. OKRs
@@ -467,26 +470,26 @@ So there are two places I'm losing groups. First, getting the second person in. 
   const S = (t, col) => ({ text: t, options: { fontSize: 14, bold: true, color: col } });
   const rows = [
     [H("Objective"), H("Key result"), H("Target"), H("Now")],
-    [O("O1. Friends pay back without anyone asking"), R("Settlement rate (payer-confirmed, 7 days)"), R("60%"), S("Too early: no expense is 7 days old yet", C.accent5)],
+    [O("O1. Friends pay back without anyone asking"), R("Settlement rate (payer-confirmed, 7 days)"), R("60%"), S("17.9%", C.accent2)],
     [O(""), R("\u201CI have paid\u201D marked not received"), R("\u2264 5%"), S("0%  on track", C.accent1)],
-    [O("O2. Groups make Evenly how they split"), R("Real users onboarded"), R("20"), S("5", C.accent2)],
-    [O(""), R("Real groups with expenses on 2+ days"), R("5"), S("1", C.accent2)],
-    [O(""), R("Groups where a second person joined"), R("60%"), S("60% (3 of 5)  on track", C.accent1)],
+    [O("O2. Groups make Evenly how they split"), R("Users onboarded"), R("20"), S("8", C.accent2)],
+    [O(""), R("Groups with expenses on 2+ days"), R("5"), S("1", C.accent2)],
+    [O(""), R("Groups where a second person joined in 48 h"), R("60%"), S("56% (5 of 9)  close", C.accent1)],
     [O("O3. Learn what people would pay for"), R("Organisers offered the paid scan pack"), R("5"), S("Not started", C.accent2)],
     [O(""), R("Feedback conversations with real users"), R("6"), S("1", C.accent2)],
   ];
   s.addTable(rows, { x: 0.6, y: 1.5, w: 12.1, colW: [3.6, 4.6, 1.3, 2.6], rowH: 0.6, valign: "middle", border: { type: "solid", pt: 1, color: HEX.accent6 }, margin: 0.08, fontFace: THEME.bodyFontFace });
   s.addNotes(`These were my OKRs, and I'll be straight with you: I'm well short on most of them.
 
-Five users against a target of twenty. One repeat group against five. I haven't run the pricing test yet, and I've only had one proper feedback conversation.
+The settlement rate is seventeen point nine percent against a target of sixty. Eight users against twenty. One repeat group against five. I haven't run the pricing test yet, and I've only had one proper feedback conversation.
 
-What's on track: no disputes at all, and three of the five groups got a second person in, which is exactly what I was aiming for. And the settlement rate is simply too early to measure yet.`);
+What's on track: no disputes at all, and five of nine groups got a second person in within two days, close to the sixty percent I was aiming for.`);
 }
 
 // 17. Learned + experiment
 {
   const s = content("Metrics", "What real use taught me, and the next experiment");
-  const obs = [["Receipt scan works for people", "A group member who tried it liked how easy it was."], ["Friends start their own groups", "2 of the 5 real groups were started by someone other than me."], ["Reminders aren't reaching phones", "0 of 5 onboarded people turned on phone notifications, so reminders only show inside the app."]];
+  const obs = [["Receipt scan works for people", "A group member who tried it liked how easy it was."], ["Friends start their own groups", "At least 2 groups were started by someone other than me."], ["Reminders aren't reaching phones", "0 of 8 onboarded people turned on phone notifications, so reminders only show inside the app."]];
   obs.forEach(([h, b], i) => {
     const y = 1.5 + i * 1.6;
     card(s, 0.6, y, 6.0, 1.4, i === 2 ? C.accent6 : C.background2);
@@ -503,9 +506,9 @@ What's on track: no disputes at all, and three of the five groups got a second p
   ], T({ x: 7.25, y: 1.75, w: 5.1, h: 4.2, objectName: "experiment" }));
   s.addNotes(`A few things real use has taught me.
 
-One person tried the receipt scan and really liked how easy it was. Two of the five real groups were started by someone other than me, which is a nice sign.
+One person tried the receipt scan and really liked how easy it was. At least two groups were started by someone other than me, which is a nice sign.
 
-But the one that worried me: not a single onboarded person has turned on phone notifications. So my reminders are only reaching people inside the app, which kind of defeats the point.
+But the one that worried me: not one of the eight people onboarded has turned on phone notifications. So my reminders are only reaching people inside the app, which kind of defeats the point. And it shows: three amounts are still unpaid after all three reminders.
 
 So my next experiment is to ask for notifications right after someone joins, and tell them why: you'll get a quiet reminder from the app, instead of a message from your friend. I'll measure how many turn it on and whether more money gets settled in seven days, and I'll watch that nobody leaves a group because of it.`);
 }
@@ -531,12 +534,12 @@ pres.addSection({ title: "Go to market" });
   });
   const arr = [["\u2192", 9.7, 2.1], ["\u2193", 11.05, 3.1], ["\u2190", 9.7, 4.45], ["\u2191", 8.1, 3.1]];
   arr.forEach(([a, x, y], i) => s.addText(a, T({ x, y, w: 0.5, h: 0.6, align: "center", valign: "middle", fontSize: 24, bold: true, color: C.accent2, objectName: `loop-a-${i}` })));
-  s.addText("So far: 6 friends invited to real groups, 4 joined; 2 of 5 real groups started by someone other than me.", T({ x: 7.0, y: 5.75, w: 5.7, h: 0.8, fontSize: 14, color: C.accent5, objectName: "acq" }));
+  s.addText("So far: 10 friends invited, 7 joined; at least 2 groups started by someone other than me.", T({ x: 7.0, y: 5.75, w: 5.7, h: 0.8, fontSize: 14, color: C.accent5, objectName: "acq" }));
   s.addNotes(`For go-to-market, I'm starting with the person who usually pays. They feel this the most, and they bring everyone else in with one link. Trips and colleague groups first, because that's where money actually went unpaid in my research.
 
 The growth loop is simple. Someone logs a bill, friends pay without being asked. And next time, one of those friends is the one paying, and they already know where to put it.
 
-It's early, but there's a bit of that already: six friends were invited into real groups, four joined, and two of the five groups were started by someone other than me.`);
+It's early, but there's a bit of that already: ten friends were invited, seven joined, and at least two groups were started by someone other than me.`);
 }
 
 // 19. Monetisation

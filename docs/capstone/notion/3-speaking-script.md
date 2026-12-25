@@ -118,39 +118,41 @@ It only goes up if three things go up together: more people join, groups come ba
 
 ## Slide 14 ·   (11:20)
 
-Here's where it stands today, leaving out my two test groups.
+Here's where it stands today. These numbers come straight from my admin dashboard, and they include my two small test groups, which hold very little of the money.
 
-Five real people onboarded. And one group, The Trippers, has already come back and logged expenses on a second day.
+Eight people onboarded. And one group, The Trippers, has come back and logged expenses on a second day.
 
-The settlement rate doesn't have a number yet, and that's by design. It only counts expenses that are at least seven days old, and my oldest one is from the eleventh of December.
+The settlement rate finally has a number: seventeen point nine percent. Of about seven thousand two hundred rupees owed on expenses that are at least a week old, around twelve hundred and ninety was confirmed paid within seven days.
 
-But I can tell you what's happening group by group. The "<3" group is fully settled. The Trippers have about nine hundred and sixty rupees still open. And Doomsday has three thousand two hundred waiting, because the friend never joined.
+That's low, but look at what sits underneath it. Seven out of ten friends said "I have paid" within three days. So people are willing to pay. The money gets stuck in two places: friends who never joined the group, and payments the payer still hasn't confirmed.
 
-On the guardrails, nothing is going wrong between friends so far: no disputes, nobody left a group.
+On the guardrails, nothing is going wrong between friends: no disputes, nobody left a group, nothing deleted late. Nine reminders went out, and three amounts are still unpaid after all three. Those I don't chase any further.
 
 ## Slide 15 ·   (12:05)
 
-This is the group funnel.
+This is the group funnel as it stood on the seventeenth.
 
 Five real groups created. Three got a second person in. Two have more than one active member, and only one has come back on another day.
 
-So there are two places I'm losing groups. First, getting the second person in. In Doomsday, the person who paid logged three thousand two hundred rupees on their own, and the friend never opened the app. Second, coming back. That one is partly just time: most of these groups are less than a week old.
+So there are two places I'm losing groups. First, getting the second person in. In Doomsday, the person who paid logged three thousand two hundred rupees on their own, and the friend never opened the app. Second, coming back. Groups only come back at their next outing, so that one takes weeks, not days.
+
+Since this chart, it's grown a bit: nine groups now, five of them got a second person in within forty-eight hours, and seven of ten invited friends have joined.
 
 ## Slide 16 ·   (12:45)
 
 These were my OKRs, and I'll be straight with you: I'm well short on most of them.
 
-Five users against a target of twenty. One repeat group against five. I haven't run the pricing test yet, and I've only had one proper feedback conversation.
+The settlement rate is seventeen point nine percent against a target of sixty. Eight users against twenty. One repeat group against five. I haven't run the pricing test yet, and I've only had one proper feedback conversation.
 
-What's on track: no disputes at all, and three of the five groups got a second person in, which is exactly what I was aiming for. And the settlement rate is simply too early to measure yet.
+What's on track: no disputes at all, and five of nine groups got a second person in within two days, close to the sixty percent I was aiming for.
 
 ## Slide 17 ·   (13:15)
 
 A few things real use has taught me.
 
-One person tried the receipt scan and really liked how easy it was. Two of the five real groups were started by someone other than me, which is a nice sign.
+One person tried the receipt scan and really liked how easy it was. At least two groups were started by someone other than me, which is a nice sign.
 
-But the one that worried me: not a single onboarded person has turned on phone notifications. So my reminders are only reaching people inside the app, which kind of defeats the point.
+But the one that worried me: not one of the eight people onboarded has turned on phone notifications. So my reminders are only reaching people inside the app, which kind of defeats the point. And it shows: three amounts are still unpaid after all three reminders.
 
 So my next experiment is to ask for notifications right after someone joins, and tell them why: you'll get a quiet reminder from the app, instead of a message from your friend. I'll measure how many turn it on and whether more money gets settled in seven days, and I'll watch that nobody leaves a group because of it.
 
@@ -160,7 +162,7 @@ For go-to-market, I'm starting with the person who usually pays. They feel this 
 
 The growth loop is simple. Someone logs a bill, friends pay without being asked. And next time, one of those friends is the one paying, and they already know where to put it.
 
-It's early, but there's a bit of that already: six friends were invited into real groups, four joined, and two of the five groups were started by someone other than me.
+It's early, but there's a bit of that already: ten friends were invited, seven joined, and at least two groups were started by someone other than me.
 
 ## Slide 19 ·   (14:30)
 
