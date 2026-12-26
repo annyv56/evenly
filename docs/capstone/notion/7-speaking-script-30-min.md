@@ -2,7 +2,7 @@
 
 **Total: about 36 minutes**, including about 6½ minutes of live demo and 2½ minutes of admin panel. If you need to come in nearer 30, cut the parts marked *(can cut)*.
 
-**How to use this:** read it twice, out loud. Then talk it in your own words; don't read it on stage. The times on the left are where you should roughly be. Slide numbers match the showcase deck (21 slides, with a guardrails slide added as slide 20).
+**How to use this:** read it twice, out loud. Then talk it in your own words; don't read it on stage. The times on the left are where you should roughly be. Slide numbers match `Ananya_Verma_Evenly_Capstone_Guardrails.pptx` (21 slides; guardrails is slide 20). The slides show your numbers from 17 Dec, the day you submitted. The admin panel is live, so it shows today's numbers. The script uses that to show how far it has come.
 
 **The two boxes to watch for:**
 
@@ -261,7 +261,8 @@ And I didn't want to guess these numbers. So I built an admin dashboard into the
 
 **Scoreboard tab** *(about 1 min)*
 
-> Say: "This is the scoreboard. Three numbers, and every one says exactly how it's measured, right underneath. Eight people onboarded. One repeat group, meaning expenses logged on two or more different days. And the settlement rate: seventeen point nine percent.
+> Say: "This is the scoreboard, and it's live. So it's moved on from my slides, which are a snapshot from the day I submitted, the seventeenth. Three numbers, and every one says exactly how it's measured, right underneath. Today it shows [read the users and repeat groups off the screen]. And the settlement rate finally has a number, [read it], because the expenses are now more than a week old.
+> *(On 25 Dec it read: 8 people onboarded, 1 repeat group, settlement rate 17.9%. Read whatever it shows today; don't quote these if it has changed.)*
 > Below that are the leading indicators, which tell me early whether the settlement rate will move. And then the guardrails, which tell me if the product is causing harm. I'll come back to those at the end."
 
 **Funnel tab** *(about 45 sec)*
@@ -270,39 +271,41 @@ And I didn't want to guess these numbers. So I built an admin dashboard into the
 
 **Groups tab** *(about 45 sec)*
 
-> Say: "And this is every group with a health label: not started, healthy, one person logging everything, or dormant. 'One person logging' is my early warning. It means the payer is using it, but the friends haven't come in. My test groups are here too. I can tick them, and they're left out of every number."
+> Say: "And this is every group with a health label: not started, healthy, one person logging everything, or dormant. 'One person logging' is my early warning. It means the payer is using it, but the friends haven't come in. My test groups are here too. I can tick them, and they're left out of every number. On my slides, they're already left out."
 
 > **Back to the slides** → Slide 14.
 
-### Slide 14 · The scoreboard today (32:30)
+### Slide 14 · The scoreboard on the day I submitted (32:30)
 
-So here's where it stands today. These numbers come straight from that dashboard. To be fully transparent, they include my two small test groups, which hold very little of the money.
+So this was the scoreboard on the seventeenth, the day I submitted, with my two test groups left out.
 
-Eight people onboarded, and one group, The Trippers, has come back and logged expenses on a second day.
+Five real people onboarded. And one group, The Trippers, had already come back and logged expenses on a second day.
 
-The settlement rate is seventeen point nine percent. Of about seven thousand two hundred rupees owed on expenses that are at least a week old, around twelve hundred and ninety was confirmed paid within seven days.
+The settlement rate didn't have a number yet, and that's by design. It only counts expenses that are at least seven days old, and my oldest one was from the eleventh of December.
 
-That's low. But what's underneath it is more interesting. Seven out of ten friends tapped "I have paid" within three days. So the people who owe are willing to pay. The money is getting stuck in two other places: friends who never joined the group in the first place, and payments the payer hasn't confirmed yet.
+But group by group, I could already see what was happening. The "<3" group was fully settled. The Trippers had about nine hundred and sixty rupees still open. And Doomsday had three thousand two hundred waiting, because the friend never joined.
 
-That changes what I'd do next. It's not "send more reminders to friends". It's "get the second person in" and "nudge the payer to confirm".
+On the guardrails, nothing was going wrong between friends: no disputes, nobody left a group, nothing deleted late.
+
+And as you just saw on the live dashboard, it's moved since then. By the twenty-fifth it was eight people, and the settlement rate came in at seventeen point nine percent. What's interesting is underneath that: seven out of ten friends tapped "I have paid" within three days. So people are willing to pay. The money gets stuck where a friend never joined, or where the payer hasn't confirmed yet. That tells me the next fix isn't more reminders to friends. It's getting the second person in, and nudging the payer to confirm.
 
 ### Slide 15 · Where groups drop off (33:30)
 
-This is the group funnel, as it stood on the seventeenth.
+This is the group funnel from the seventeenth.
 
-The first big drop is getting a second person in. In one group, Doomsday, the payer logged three thousand two hundred rupees on their own, and the friend never opened the app. No reminder can fix that, because the friend isn't there to remind.
+Five real groups created. Three got a second person in. Two had more than one active member, and only one had come back on another day.
 
-The second is coming back. Groups only come back at their next outing, so this one takes weeks, not days.
+So there are two places I'm losing groups. First, getting the second person in. In Doomsday, the person who paid logged three thousand two hundred rupees on their own, and the friend never opened the app. No reminder can fix that, because the friend isn't there to remind.
 
-Since then it's grown a bit: nine groups now, five of them got a second person in within forty-eight hours, and seven of ten invited friends joined.
+Second, coming back. That one is partly just time. On the seventeenth, most of these groups were less than a week old, and groups only come back at their next outing.
 
 ### Slide 16 · OKRs (34:15)
 
-These were my OKRs, and I'll be straight with you: I'm short on most of them.
+These were my OKRs at submission, and I'll be straight with you: I was well short on most of them.
 
-The settlement rate is seventeen point nine against a target of sixty. Eight users against twenty. One repeat group against five. I haven't run the pricing test yet, and I've had only one proper feedback conversation.
+Five users against a target of twenty. One repeat group against five. I hadn't run the pricing test yet, and I'd had only one proper feedback conversation.
 
-What's on track: zero disputes, and five of nine groups got a second person in within forty-eight hours, close to my sixty percent target.
+What was on track: no disputes at all, and three of the five groups got a second person in, which is exactly the sixty percent I was aiming for. The settlement rate was simply too early to measure. Since then it's come in at seventeen point nine, against a target of sixty, so that's the one I'm furthest from.
 
 *(can cut)* If I set these again, I'd keep the targets but give them a longer window. I set them before I understood how slow it is to get a whole group in, not just one person.
 
@@ -314,9 +317,9 @@ What's on track: zero disputes, and five of nine groups got a second person in w
 
 A few things real use taught me that research couldn't.
 
-One person in a group tried the receipt scan and told me they liked how easy it was. At least two groups were started by someone other than me, which is the first sign of the growth loop working on its own.
+One person in a group tried the receipt scan and told me they liked how easy it was. Two of the five real groups were started by someone other than me, which is the first sign of the growth loop working on its own.
 
-But the one that worried me: not one of the eight people onboarded has turned on phone notifications. So my reminders are only reaching people when they open the app, which kind of defeats the point. And it shows: three amounts are still unpaid after all three reminders.
+But the one that worried me: not one of the five people onboarded had turned on phone notifications. So my reminders only reach people when they open the app, which kind of defeats the point.
 
 So my next experiment is simple. Ask for notifications right after someone joins, and tell them why: "you'll get a quiet reminder from Evenly, instead of a message from your friend." I'll measure how many turn it on and whether the settlement rate moves. Success is at least half turning them on. And the guardrail is that nobody leaves a group because of it.
 
@@ -328,7 +331,7 @@ The pitch is one line: "Put the bill in Evenly. It reminds them so you don't hav
 
 And the growth loop is built into the product. A payer logs a bill. Friends get a link and pay without being asked. Next outing, one of those friends is the one paying, and they already know where to put it. So they start their own group.
 
-It's early, but it's started: ten friends were invited, seven joined, and at least two groups were started by someone other than me.
+It's early, but it's started: six friends were invited into real groups, four joined, and two of the five groups were started by someone other than me.
 
 ### Slide 19 · Making money (37:30)
 
@@ -364,7 +367,7 @@ The AI only reads receipts. It never decides who took part or how to split, it n
 
 And no personal balances in links or logs, and sign-in codes are rate-limited, so nobody can spam someone's phone.
 
-Then the numbers I watch, which you saw on the scoreboard. "I have paid" reports that the payer marked as not received: zero, out of five reviewed. People who left a group: zero. Expenses deleted more than a day later, which can mean a dispute: zero. And amounts still unpaid after all three reminders: three. For those, the rule is clear. Evenly doesn't chase any further. That's where the product steps back, and it's up to the friends.
+Then the numbers I watch, which you saw on the scoreboard. "I have paid" reports that the payer marked as not received: zero. People who left a group: zero. Expenses deleted more than a day later, which can mean a dispute: zero. And reminders: three sent by the seventeenth. After the third reminder for any amount, the rule is clear. Evenly doesn't chase any further. That's where the product steps back, and it's up to the friends.
 
 If any of the first three start going up, it means Evenly is causing friction between friends. That matters more to me than the settlement rate going up.
 
@@ -449,27 +452,27 @@ Part payments and the receipt scan scored low, but each took half a day to a day
 Itemised splits, marking who had what on the bill. Yathin and Ankit both care about it. But equal and exact amounts already cover most bills, and it would have taken two days, so it went to version two.
 
 **17. "If you had one more week, what would you build?"**
-Probably nothing new. I'd ask for notifications right after someone joins, and nudge the payer to confirm. The data says money is getting stuck there, not in missing features.
+Probably nothing new. I'd ask for notifications right after someone joins, and nudge the payer to confirm. The data says money gets stuck there, not in missing features.
 
 ## Metrics
 
 **18. "Why rupees settled within seven days as your North Star?"**
 It's the actual value: money back without asking. It only counts when the payer confirms it, so it can't be faked by tapping "I have paid" or deleting expenses.
 
-**19. "17.9% is far from your 60% target. What does that mean?"**
-The friends are paying: seven of ten said "I have paid" within three days. The gap is friends who never joined, and payments the payer hasn't confirmed. So the fix is getting the second person in and nudging the payer, not more reminders.
+**19. "Your settlement rate says 'too early'. Isn't that dodging the question?"**
+It counts only expenses at least seven days old, so on the seventeenth there was nothing to count yet. By the twenty-fifth it was 17.9%, far from my 60% target. But seven of ten friends said "I have paid" within three days, so the gap is friends who never joined and payments the payer hasn't confirmed, not unwilling friends.
 
 **20. "Your sample is tiny. What can you really conclude?"**
 Nothing statistically. But it shows me where groups drop off, and that's what I need at this stage: where to focus next, not proof.
 
 **21. "Are your test groups in these numbers?"**
-Yes, my two small test groups. They hold very little of the money, so they barely move the numbers. The dashboard can exclude them with a tick.
+Not on the slides; they're left out. The live dashboard leaves them out once I tick them as test groups. They hold very little of the money anyway.
 
 **22. "Why did you miss most of your OKRs?"**
 I underestimated how slow it is to get a whole group in, not just one person. I'd keep the targets but give them a longer window. The one I most care about, zero disputes, is on track.
 
 **23. "What's your leading indicator?"**
-Whether a second person joins a group within forty-eight hours. If nobody joins, nothing downstream can happen. Right now it's five of nine groups.
+Whether a second person joins a group within forty-eight hours. If nobody joins, nothing downstream can happen. On the seventeenth it was three of five groups; by the twenty-fifth, five of nine.
 
 ## Product and design
 

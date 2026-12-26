@@ -62,6 +62,20 @@ function quote(s, x, y, w, text, who, size = 20) {
     { text: who, options: { fontSize: 13, color: C.accent5, paraSpaceBefore: 8 } },
   ], T({ x, y, w, h: 2.8, objectName: `quote-${++n}` }));
 }
+// Horizontal bar chart drawn with plain shapes, so it shows in every app (Google Slides, Keynote, PowerPoint mobile).
+function hbar(s, { x, y, w, h, labelW, items, title, fontSize = 12, valueSize = 12, gap = 0.38 }) {
+  const name = `hbar-${++n}`;
+  s.addText(title, T({ x: x + labelW - 1.2, y, w: w - labelW + 1.2, h: 0.35, fontSize: 13, color: C.accent5, align: "center", objectName: `${name}-title` }));
+  const top = y + 0.5, rowH = (h - 0.5) / items.length, barH = rowH * (1 - gap);
+  const x0 = x + labelW + 0.12, maxW = w - labelW - 0.75, max = Math.max(...items.map((i) => i[1]));
+  s.addShape(pres.shapes.LINE, { x: x0, y: top, w: 0, h: rowH * items.length, line: { color: HEX.accent5, width: 0.75 }, objectName: `${name}-axis` });
+  items.forEach(([label, value, color], i) => {
+    const cy = top + i * rowH, by = cy + (rowH - barH) / 2, bw = Math.max(0.03, (maxW * value) / max);
+    s.addText(label, T({ x, y: cy, w: labelW, h: rowH, align: "right", valign: "middle", fontSize, objectName: `${name}-l-${i}` }));
+    s.addShape(pres.shapes.RECTANGLE, { x: x0, y: by, w: bw, h: barH, fill: { color: color || C.accent1 }, line: { type: "none" }, objectName: `${name}-b-${i}` });
+    s.addText(String(value), T({ x: x0 + bw + 0.08, y: cy, w: 0.7, h: rowH, valign: "middle", fontSize: valueSize, objectName: `${name}-v-${i}` }));
+  });
+}
 const content = (section, title) => {
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: section });
   s.addText(title, { placeholder: "title" });
@@ -296,13 +310,7 @@ That's the gap. And to be fair to them, they win on being already installed and 
 {
   const s = content("Solution", "15 ideas, ranked by how much they move settlement");
   const feats = [["Pay with UPI in two taps", 192], ["Payer confirms receipt", 144], ["Private reminders 3/5/7", 84], ["Invite link + one-time code", 84], ["Private balances", 64], ["Equal, exact, multi-payer", 64], ["Real SMS sign-in", 32], ["Pay everything to one person", 24], ["Part payments", 18], ["Phone notifications", 15], ["AI receipt scan", 10], ["WhatsApp reminders", 5], ["Itemised receipt split", 3], ["Scan packs / trip pass", 0.8]];
-  s.addChart(pres.charts.BAR, [{ name: "RICE score", labels: feats.map((f) => f[0]), values: feats.map((f) => f[1]) }], {
-    x: 0.6, y: 1.4, w: 7.4, h: 5.45, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [HEX.accent1], dataLabelFormatCode: "0.#",
-    showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 11, dataLabelColor: HEX.dk1, dataLabelFontFace: "+mn-lt",
-    catAxisLabelFontSize: 12, catAxisLabelColor: HEX.dk1, catAxisLabelFontFace: "+mn-lt", valAxisHidden: true,
-    valGridLine: { style: "none" }, catGridLine: { style: "none" }, showLegend: false,
-    showTitle: true, title: "RICE score (reach × impact × confidence ÷ effort)", titleFontSize: 13, titleColor: HEX.accent5, titleFontFace: "+mn-lt", barGapWidthPct: 35,
-  });
+  hbar(s, { x: 0.6, y: 1.4, w: 7.4, h: 5.45, labelW: 2.5, items: feats, title: "RICE score (reach \u00D7 impact \u00D7 confidence \u00F7 effort)", fontSize: 12, valueSize: 11, gap: 0.3 });
   const lists = [
     ["v1, built and live", C.accent1, "Everything a group needs to go from bill to confirmed payment: the top 6, plus SMS sign-in, paying one person, part payments, notifications and receipt scan", 1.55],
     ["v2", C.accent3, "WhatsApp reminders, itemised receipt splits, scan packs / trip pass", 1.0],
@@ -437,14 +445,8 @@ On the guardrails, nothing is going wrong between friends: no disputes, nobody l
 {
   const s = content("Metrics", "Where groups drop off");
   const steps = [["Groups created", 5], ["A second person joined", 3], ["Logged a shared expense", 3], ["2+ active members", 2], ["Settled money within 7 days", 2], ["Came back on another day", 1]];
-  s.addChart(pres.charts.BAR, [{ name: "Real groups", labels: steps.map((x) => x[0]), values: steps.map((x) => x[1]) }], {
-    x: 0.6, y: 1.45, w: 7.2, h: 5.1, barDir: "bar", catAxisOrientation: "maxMin",
-    chartColors: [HEX.accent1, HEX.accent2, HEX.accent1, HEX.accent1, HEX.accent1, HEX.accent2],
-    showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 14, dataLabelColor: HEX.dk1, dataLabelFontFace: "+mn-lt",
-    catAxisLabelFontSize: 13, catAxisLabelColor: HEX.dk1, catAxisLabelFontFace: "+mn-lt", valAxisHidden: true, valAxisMinVal: 0, valAxisMaxVal: 6,
-    valGridLine: { style: "none" }, catGridLine: { style: "none" }, showLegend: false,
-    showTitle: true, title: "Real groups at each step (17 Dec)", titleFontSize: 13, titleColor: HEX.accent5, titleFontFace: "+mn-lt", barGapWidthPct: 40,
-  });
+  const fcol = [C.accent1, C.accent2, C.accent1, C.accent1, C.accent1, C.accent2];
+  hbar(s, { x: 0.6, y: 1.45, w: 7.2, h: 5.1, labelW: 2.5, items: steps.map((x, i) => [x[0], x[1], fcol[i]]), title: "Real groups at each step (17 Dec)", fontSize: 13, valueSize: 14, gap: 0.3 });
   const drops = [["Getting the second person in", "2 of 5 groups never got one. In Doomsday the payer logged \u20B93,200 alone; the friend never opened the app."], ["Coming back", "Only The Trippers so far. Groups come back at the next outing, so this one needs weeks, not days."]];
   drops.forEach(([h, b], i) => {
     const y = 1.55 + i * 2.15;
